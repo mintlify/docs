@@ -553,6 +553,25 @@ The `api` key configures OpenAPI and AsyncAPI sources, the API playground, code 
 
 Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.js`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.js` snippet with a named export, or generate one from a JSON or YAML source.
 
+### What counts as a snippet
+
+- Any `.mdx`, `.md`, `.jsx`, or `.tsx` file in `/snippets/` is a snippet, even when nothing imports it.
+- A `.jsx` or `.tsx` file is a component snippet wherever it lives.
+- An `.mdx` or `.md` file outside `/snippets/` is a page until another file imports it. Once a file imports it, it is a snippet and stops being a page, so don't import a page that readers should keep visiting.
+
+### Import rules
+
+- Import with a path that starts with `/` (from the project root) or with `./` or `../`. Other paths are treated as packages.
+- Each file declares its own imports. A page's imports don't apply inside the snippets it imports, so a snippet that uses another snippet imports it itself.
+- Render the import as a tag whose name starts with an uppercase letter. A lowercase tag is treated as an HTML element.
+- Import an `.mdx` or `.md` snippet as a default import (`import Name from "/snippets/name.mdx"`). Import a component snippet by its named export (`import { Name } from "/snippets/name.jsx"`), and define it as `export const Name = () => ...` with an arrow function.
+- Pass props as attributes on the tag, and read them as `{name}` in an `.mdx` snippet or as function arguments in a component snippet.
+
+### Placing and reusing snippets
+
+- Put the snippet tag on its own line, between blocks. The web editor shows a snippet as a block, so don't place one in the middle of a sentence. Use a component snippet or a variable for a short phrase.
+- Make a snippet when the same content appears on more than one page and should stay identical. Repeat a short sentence that is likely to differ between pages, and don't wrap one page's content in a snippet.
+
 ### MDX snippets
 
 ```mdx
