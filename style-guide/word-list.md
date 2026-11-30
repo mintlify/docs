@@ -28,6 +28,8 @@ In general, Mintlify product names are lowercase if they are terms commonly used
 | project | deployment | Projects were previously called deployments |
 | site, knowledge base | docs project, Docs, base, Base | The two project types. Lowercase in running text. "Base" was the previous name for knowledge bases; mention it only in the changelog. Code values keep the old names, such as `projectType: "workspace"`. |
 | preview deployment | preview, preview link | |
+| Mintlify MCP | admin MCP, Admin MCP | The authenticated MCP server at `mcp.mintlify.com` that edits content and settings. "Admin MCP" was the previous name; mention it only in the changelog and glossary. |
+| docs MCP | search MCP, hosted MCP | The MCP server Mintlify hosts for each published site. Capitalize it only at the start of a sentence or heading. "Search MCP" and "hosted MCP" were previous names; mention them only in the changelog and glossary. |
 | Free, Pro, Enterprise | Growth, Hobby | Current plan names. |
 | sign in, sign in to | log in, login (as a verb), sign into | |
 
