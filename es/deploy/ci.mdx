@@ -47,20 +47,26 @@ Para ver los resultados detallados de enlaces rotos en una solicitud de extracci
 
 [Vale](https://vale.sh/) es un linter de prosa de código abierto basado en reglas que admite una variedad de tipos de documentos, incluidos Markdown y MDX. Usa Vale para comprobar la coherencia del estilo y el tono en tu documentación.
 
-Mintlify admite ejecutar Vale automáticamente en una comprobación de CI y mostrar los resultados como un estado de comprobación.
+Mintlify admite ejecutar Vale automáticamente en una comprobación de CI y mostrar los resultados como un estado de comprobación. La comprobación ejecuta Vale 3.26.0 en los archivos Markdown y MDX que una pull request añade o modifica. Si una pull request no cambia ningún archivo Markdown o MDX, la comprobación se aprueba sin ejecutar Vale.
+
+Cada resultado de Vale aparece como una anotación de advertencia en la línea que Vale señala.
 
 <div id="configuration">
   #### Configuración
 </div>
 
-Si tienes un archivo `.vale.ini` en el directorio raíz de contenido de tu proyecto, la verificación de Vale CI usa ese archivo de configuración y cualquier archivo de configuración en el `StylesPath` que especifiques.
+Si tienes un archivo `.vale.ini` en el directorio raíz de contenido de tu proyecto, la verificación de Vale CI usa solo ese archivo de configuración y los estilos de tu `StylesPath`. No usa la configuración predeterminada ni el vocabulario predeterminado.
+
+Establece `StylesPath` en una ruta relativa a un directorio dentro de tu repositorio, como `StylesPath = styles`. Si el directorio no existe o está fuera de tu repositorio, la comprobación falla. Si no estableces `StylesPath`, la comprobación usa el directorio `styles` de tu directorio raíz de contenido.
+
+Las secciones con globs en tu `.vale.ini` coinciden con las rutas de las páginas relativas a tu directorio raíz de contenido. Por ejemplo, una sección `[es/**]` se aplica a las páginas del directorio `es`.
+
+Si una página modificada es un enlace simbólico a un archivo fuera de tu repositorio, la comprobación omite la página y la indica en el registro de la comprobación.
 
 Si no tienes un archivo de configuración de Vale, se cargará automáticamente la configuración predeterminada.
 
 <Note>
-  La configuración predeterminada se ejecuta en el entorno de compilación de Mintlify, donde `StylesPath = /app/styles` apunta a un directorio interno. Si creas tu propio archivo `.vale.ini`, usa una ruta relativa dentro de tu repositorio, como `StylesPath = styles`.
-
-  Por razones de seguridad, no puedes usar rutas absolutas ni rutas que contengan `..` en tus archivos de configuración.
+  La configuración predeterminada se ejecuta en el entorno de compilación de Mintlify, donde `StylesPath = /app/styles` apunta a un directorio interno.
 </Note>
 
 ```mdx Default vale.ini configuration expandable
@@ -74,29 +80,10 @@ SkippedScopes = script, style, pre, figure
 # Vocabularies
 Vocab = Mintlify
 
-# Parse MDX as MD to avoid fragility with JSX
-[formats]
-mdx = md
-
-# Only match MDX
-[*.mdx]
+# Match Markdown and MDX
+[*.{md,mdx}]
 BasedOnStyles = Vale
 Vale.Terms = NO # Enforces really harsh capitalization rules, keep off
-
-# Ignore JSX/MDX-specific syntax patterns
-# `import ...`, `export ...`
-# `<Component ... />`
-# `<Component>...</Component>`
-# `{ ... }`
-TokenIgnores = (?sm)((?:import|export) .+?$), \
-(?<!`)(<\w+ ?.+ ?\/>)(?!`), \
-(<[A-Z]\w+>.+?<\/[A-Z]\w+>), \
-\{[^}]*\}
-
-# Exclude multiline JSX and curly braces
-# `<Component \n ... />`
-BlockIgnores = (?sm)^(<\w+\n .*\s\/>)$, \
-(?sm)^({.+.*})
 ```
 
 El vocabulario predeterminado de Vale incluye las siguientes palabras.
@@ -371,7 +358,9 @@ next
 toc
 ```
 
-Para agregar tu propio vocabulario a la configuración predeterminada, crea un directorio `styles/config/vocabularies/Mintlify` con los archivos `accept.txt` y `reject.txt`.
+Para agregar tu propio vocabulario a la configuración predeterminada, crea un directorio `styles/config/vocabularies/Mintlify` en tu directorio de contenido con un archivo `accept.txt`, un archivo `reject.txt` o ambos. Esto solo se aplica cuando tu proyecto no tiene un archivo `.vale.ini`. Mintlify agrega tus palabras a su vocabulario predeterminado.
+
+Cada archivo de vocabulario debe ocupar 1 MB o menos. Un archivo más grande hace que la verificación falle.
 
 
 * `accept.txt`: Palabras que el linter Vale debe ignorar. Por ejemplo, nombres de productos o términos poco comunes.
@@ -380,7 +369,6 @@ Para agregar tu propio vocabulario a la configuración predeterminada, crea un d
 ```text Example Vale file structure
 /your-project
   |- docs.json
-  |- .vale.ini
   |- styles/
     |- config/
       |- vocabularies/
@@ -395,7 +383,6 @@ Para agregar tu propio vocabulario a la configuración predeterminada, crea un d
   |- main.ts
   |- docs/
     |- docs.json
-    |- .vale.ini
     |- styles/
       |- config/
         |- vocabularies/
@@ -419,12 +406,10 @@ Para los paquetes que no estén incluidos en tu repositorio, puedes especificar 
 </Note>
 
 <div id="vale-with-mdx">
-  #### Vale con `MDX`
+  #### Vale con MDX
 </div>
 
-<Note>
-  La compatibilidad nativa con MDX requiere Vale 3.10.0 o posterior. Comprueba tu versión de Vale con `vale --version`.
-</Note>
+La comprobación de Vale lee los archivos MDX de forma nativa. Si ejecutas Vale localmente en archivos MDX, usa Vale 3.10.0 o posterior. Comprueba tu versión de Vale con `vale --version`.
 
 Para usar los comentarios dentro del documento de Vale en archivos MDX, utiliza comentarios al estilo MDX `{/* ... */}`:
 
