@@ -35,18 +35,24 @@ To see detailed results for broken links on a pull request, click the **Checks**
 
 [Vale](https://vale.sh/) is an open source rule-based prose linter which supports a range of document types, including Markdown and MDX. Use Vale to check for consistency of style and tone in your documentation.
 
-Mintlify supports automatically running Vale in a CI check and displaying the results as a check status.
+Mintlify supports automatically running Vale in a CI check and displaying the results as a check status. The check runs Vale 3.26.0 on the Markdown and MDX files that a pull request adds or modifies. If a pull request doesn't change any Markdown or MDX files, the check passes without running Vale.
+
+Each Vale result appears as a warning annotation on the line that Vale flags.
 
 #### Configuration
 
-If you have a `.vale.ini` file in the root content directory of your project, the Vale CI check uses that configuration file and any configuration files in your specified `StylesPath`.
+If you have a `.vale.ini` file in the root content directory of your project, the Vale CI check uses only that configuration file and the styles in your `StylesPath`. It doesn't use the default configuration or the default vocabulary.
+
+Set `StylesPath` to a relative path to a directory inside your repository, such as `StylesPath = styles`. If the directory doesn't exist or is outside your repository, the check fails. If you don't set `StylesPath`, the check uses the `styles` directory in your root content directory.
+
+Section globs in your `.vale.ini` match page paths relative to your root content directory. For example, an `[es/**]` section applies to the pages in the `es` directory.
+
+If a changed page is a symbolic link to a file outside your repository, the check skips the page and lists it in the check's log.
 
 If you don't have a Vale config file, the default configuration automatically loads.
 
 <Note>
-The default configuration runs in Mintlify's build environment, where `StylesPath = /app/styles` points to an internal directory. If you create your own `.vale.ini` file, use a relative path within your repository, such as `StylesPath = styles`.
-
-For security reasons, you cannot use absolute paths or paths containing `..` in your configuration files.
+The default configuration runs in Mintlify's build environment, where `StylesPath = /app/styles` points to an internal directory.
 </Note>
 
 ````mdx Default vale.ini configuration expandable
@@ -60,29 +66,10 @@ SkippedScopes = script, style, pre, figure
 # Vocabularies
 Vocab = Mintlify
 
-# Parse MDX as MD to avoid fragility with JSX
-[formats]
-mdx = md
-
-# Only match MDX
-[*.mdx]
+# Match Markdown and MDX
+[*.{md,mdx}]
 BasedOnStyles = Vale
 Vale.Terms = NO # Enforces really harsh capitalization rules, keep off
-
-# Ignore JSX/MDX-specific syntax patterns
-# `import ...`, `export ...`
-# `<Component ... />`
-# `<Component>...</Component>`
-# `{ ... }`
-TokenIgnores = (?sm)((?:import|export) .+?$), \
-(?<!`)(<\w+ ?.+ ?\/>)(?!`), \
-(<[A-Z]\w+>.+?<\/[A-Z]\w+>), \
-\{[^}]*\}
-
-# Exclude multiline JSX and curly braces
-# `<Component \n ... />`
-BlockIgnores = (?sm)^(<\w+\n .*\s\/>)$, \
-(?sm)^({.+.*})
 ````
 
 The default Vale vocabulary includes the following words.
@@ -357,7 +344,9 @@ next
 toc
 ```
 
-To add your own vocabulary for the default configuration, create a `styles/config/vocabularies/Mintlify` directory with `accept.txt` and `reject.txt` files.
+To add your own vocabulary to the default configuration, create a `styles/config/vocabularies/Mintlify` directory in your content directory with an `accept.txt` file, a `reject.txt` file, or both. This applies only when your project has no `.vale.ini` file. Mintlify adds your words to its default vocabulary.
+
+Each vocabulary file must be 1 MB or smaller. A larger file fails the check.
 
 - `accept.txt`: Words that the Vale linter should ignore. For example, product names or uncommon terms.
 - `reject.txt`: Words that the Vale linter should flag as errors. For example, jargon or words that are not appropriate for the tone of your documentation.
@@ -365,7 +354,6 @@ To add your own vocabulary for the default configuration, create a `styles/confi
 ```text Example Vale file structure
 /your-project
   |- docs.json
-  |- .vale.ini
   |- styles/
     |- config/
       |- vocabularies/
@@ -380,7 +368,6 @@ To add your own vocabulary for the default configuration, create a `styles/confi
   |- main.ts
   |- docs/
     |- docs.json
-    |- .vale.ini
     |- styles/
       |- config/
         |- vocabularies/
@@ -401,11 +388,9 @@ For packages not included in your repository, you can specify any packages from 
 For security reasons, you cannot automatically download packages that aren't from the [Vale package registry](https://vale.sh/explorer).
 </Note>
 
-#### Vale with `MDX`
+#### Vale with MDX
 
-<Note>
-MDX native support requires Vale 3.10.0 or later. Check your Vale version with `vale --version`.
-</Note>
+The Vale check reads MDX files natively. If you run Vale locally on MDX files, use Vale 3.10.0 or later. Check your Vale version with `vale --version`.
 
 To use Vale's in-document comments in MDX files, use MDX-style comments `{/* ... */}`:
 

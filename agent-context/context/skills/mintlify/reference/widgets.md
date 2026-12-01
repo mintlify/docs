@@ -53,7 +53,7 @@ export const BackoffCalculator = () => {
 - Controls and the views they drive go in one component. Each usage has its own state, so two widgets on a page can't share state. Don't use a module-level variable to share it either: on the site it is shared across usages, in the editor it isn't. A widget can render another widget exported from the same page.
 - Inside a widget, use HTML and SVG elements. Mintlify components such as `<Note>`, `<Tabs>`, `<Steps>`, `<Accordion>`, `<Columns>`, `<Badge>`, `<Tooltip>` and `<Icon>` also work, but `<Card>` inside a widget fails in the editor; put cards in the page around the widget.
 - Use the default page layout, or `mode: "wide"` for wide widgets. Don't use `mode: "custom"` or `mode: "frame"`, because the editor shows those pages as a read-only preview.
-- In a local repository, you can move a widget to `/snippets/<name>.jsx`, import it and place it directly in the page (see `reference/customization/react-and-snippets.md`); a widget that uses an imported snippet inside its own code fails in the editor. Through the Admin MCP server and in Workspace, keep widgets in the page.
+- In a local repository, you can move a widget to `/snippets/<name>.jsx`, import it and place it directly in the page (see `reference/customization/react-and-snippets.md`); a widget that uses an imported snippet inside its own code fails in the editor. Through the Mintlify MCP server and in Workspace, keep widgets in the page.
 
 ## What you can use
 

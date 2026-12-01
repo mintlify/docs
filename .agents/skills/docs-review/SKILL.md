@@ -7,7 +7,7 @@ description: Review and edit Mintlify documentation against the house style guid
 
 `style-guide/` holds the rules for this repo's docs. This skill doesn't repeat them. It describes the order to apply them in.
 
-Before you review anything, read `style-guide/README.md` and every file it lists. Don't work from memory of the guide or a summary of it. If you don't have a local checkout, read the files from the `mintlify` project with the Mintlify Admin MCP `read` tool.
+Before you review anything, read `style-guide/README.md` and every file it lists. Don't work from memory of the guide or a summary of it. If you don't have a local checkout, read the files from the `mintlify` project with the Mintlify MCP `read` tool.
 
 ## Check facts against the product
 
