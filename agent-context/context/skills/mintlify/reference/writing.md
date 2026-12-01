@@ -20,7 +20,7 @@ Every command, flag, field, parameter, default, limit, price, response, error an
 3. Place it in navigation where it belongs (see "Placing pages" in `reference/navigation.md`).
 4. Link to every page you created in your final message.
 
-In a local repository, that is a new `.mdx` file plus its path in `docs.json` navigation. Through the Mintlify Admin MCP server, `create_node` with `data.type: "page"`, the `path`, the full `content` and a `parentId` from `list_nodes` creates the page and places it in one call. `write_page` only replaces a page that already exists, `edit_page` replaces exact text in a page body, and frontmatter changes go through `update_node`.
+In a local repository, that is a new `.mdx` file plus its path in `docs.json` navigation. Through the Mintlify MCP server, `create_node` with `data.type: "page"`, the `path`, the full `content` and a `parentId` from `list_nodes` creates the page and places it in one call. `write_page` only replaces a page that already exists, `edit_page` replaces exact text in a page body, and frontmatter changes go through `update_node`.
 
 ## Editing an existing page
 

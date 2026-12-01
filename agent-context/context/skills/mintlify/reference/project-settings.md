@@ -1,6 +1,6 @@
 # Project settings and analytics
 
-Dashboard-managed settings belong to the deployment, not to the docs files, and are not in `docs.json` (for those, see `reference/configuration.md`). Through the Mintlify Admin MCP server, read them with `get_deployment_settings`, `get_workflows`, `list_repos_and_prs`, `get_analytics_report`, `get_analytics_schema` and `query_analytics`, and change them with `update_deployment_settings`, `manage_custom_domain`, `manage_git_source`, `manage_access_auth`, `manage_workflow`, `manage_members_sharing` and `manage_workflow_prs`. Writes apply immediately to the live project: there is no draft, branch or undo.
+Dashboard-managed settings belong to the deployment, not to the docs files, and are not in `docs.json` (for those, see `reference/configuration.md`). Through the Mintlify MCP server, read them with `get_deployment_settings`, `get_workflows`, `list_repos_and_prs`, `get_analytics_report`, `get_analytics_schema` and `query_analytics`, and change them with `update_deployment_settings`, `manage_custom_domain`, `manage_git_source`, `manage_access_auth`, `manage_workflow`, `manage_members_sharing` and `manage_workflow_prs`. Writes apply immediately to the live project: there is no draft, branch or undo.
 
 ## Answering "what is this set to" or "how do I"
 
@@ -28,7 +28,7 @@ These change only in the dashboard. Answer with where to change them; do not ask
 - After a write, report the `state` the tool returned, not what you intended.
 - If a tool returns an authorization error, report it and do not retry with unrelated tools.
 - If listing members with roles fails, retry once without roles before reporting.
-- `manage_members_sharing` invites, removes and lists members and changes their roles. One invite call takes up to 250 people, each with an optional role (admin, editor or viewer; editor when omitted), and skips existing members and pending invites. Inviting needs a connection the user authorized with OAuth, not an API key.
+- `manage_members_sharing` invites, removes and lists members and changes their roles. One invite call takes up to 250 people, each with an optional role (admin, editor or viewer; editor when omitted, or viewer on organizations with role-based access control), and skips existing members and pending invites. Inviting needs a connection the user authorized with OAuth, not an API key.
 
 ## Analytics
 
