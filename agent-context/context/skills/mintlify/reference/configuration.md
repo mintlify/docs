@@ -551,7 +551,7 @@ The `api` key configures OpenAPI and AsyncAPI sources, the API playground, code 
 
 ## Reusable snippets
 
-Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.js`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.js` snippet with a named export, or generate one from a JSON or YAML source.
+Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.jsx` snippet with a named export, or generate one from a JSON or YAML source.
 
 ### What counts as a snippet
 
@@ -631,10 +631,10 @@ All fields are optional. `css` lists compiled stylesheets inside installed packa
 
 ### Data snippets
 
-Export structured data from a `.js` snippet and render it with a `.jsx` snippet to keep tables, lists, or cards in sync across pages.
+Export structured data from a `.jsx` snippet and render it with a `.jsx` snippet to keep tables, lists, or cards in sync across pages.
 
-```js
-// snippets/sdk-components.js
+```jsx
+// snippets/sdk-components.jsx
 export const sdkComponents = [
   { name: "CardForm", version: "2.4.0", status: "Stable" },
   { name: "PinReveal", version: "1.9.2", status: "Beta" }
@@ -642,7 +642,7 @@ export const sdkComponents = [
 ```
 
 ```mdx
-import { sdkComponents } from "/snippets/sdk-components.js";
+import { sdkComponents } from "/snippets/sdk-components.jsx";
 import { ComponentsTable } from "/snippets/components-table.jsx";
 
 <ComponentsTable rows={sdkComponents} />
