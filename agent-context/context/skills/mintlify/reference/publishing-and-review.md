@@ -1,10 +1,10 @@
 # Publishing, branches and review
 
-How changes reach the live site, how to answer "is this live", and how to review a page with suggestions and comments instead of editing it. The tool names are the Mintlify Admin MCP server's; in a local repository the same steps are commits, pushes and pull requests.
+How changes reach the live site, how to answer "is this live", and how to review a page with suggestions and comments instead of editing it. The tool names are the Mintlify MCP server's; in a local repository the same steps are commits, pushes and pull requests.
 
 ## What is live
 
-- Edits made through the Admin MCP server or the Mintlify editor are unpublished until they are published. On the deploy branch they are pending changes; on any other branch they reach the site when that branch's pull request is merged into the deploy branch. In the editor, a sub-branch's pull request can target another non-deploy branch (its parent); merging it into the parent changes nothing live until the parent merges into the deploy branch.
+- Edits made through the Mintlify MCP server or the Mintlify editor are unpublished until they are published. On the deploy branch they are pending changes; on any other branch they reach the site when that branch's pull request is merged into the deploy branch. In the editor, a sub-branch's pull request can target another non-deploy branch (its parent); merging it into the parent changes nothing live until the parent merges into the deploy branch.
 - Saving and publishing are different steps. The editor saves edits on its own; publishing commits them to git.
 - To answer "is this live" or "why can't I see my change", check what is unpublished (`status` or `diff` on the branch), whether a publish succeeded, and whether its deploy finished (`deployment_status` with the `commitSha` from `publish`; the change is live only when `live` is `true`). Say what you know and how the user can make it live. Do not guess, and do not claim a change is live when it only reached another branch.
 
@@ -28,7 +28,7 @@ How changes reach the live site, how to answer "is this live", and how to review
 
 ## Undo
 
-- Through the Admin MCP server, revert a change by applying the inverse edit, or `discard` everything pending on the branch when the user wants all of it gone.
+- Through the Mintlify MCP server, revert a change by applying the inverse edit, or `discard` everything pending on the branch when the user wants all of it gone.
 - After undoing, tell the user what was reverted. A publish or a project setting change is not undone by discarding drafts.
 
 ## Edit, suggest or comment
