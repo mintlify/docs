@@ -22,7 +22,7 @@ Google's defaults apply: [headings](https://developers.google.com/style/headings
 - Use bold for UI elements the reader interacts with: "Click **Save**."
 - Only use bold or italics for emphasis when it helps with comprehension. Never use emoji.
 - Use code format for filenames, commands, config keys, and values.
-- Use `<kbd>` for keyboard shortcuts: <kbd>Cmd</kbd> + <kbd>K</kbd>.
+- Use one `<kbd>` per keyboard shortcut, with modifiers joined by `+`: <kbd>Cmd+K</kbd>.
 - Property descriptions end with a period.
 - Scope qualifiers go at the start of a description: "For Font Awesome icons only: ..."
 
@@ -59,8 +59,7 @@ Use callouts sparingly. Never put multiple callouts back-to-back.
 | Component | Use for |
 | --- | --- |
 | `<Info>` | Plan and availability requirements: "X requires a Pro or Enterprise plan." One sentence, with a pricing link. |
-| `<Note>` | Useful information the reader can skip without failing |
-| `<Tip>` | A best practice or optional way to do something |
+| `<Note>` | Useful information the reader can skip without failing, including best practices and optional ways to do something |
 | `<Warning>` | Risk of data loss, security issues, or irreversible actions |
 | `<Check>` | Use to signal a procedure or task is done with a confirmation message |
 
@@ -68,5 +67,5 @@ Use callouts sparingly. Never put multiple callouts back-to-back.
 
 - `<Steps>` for sequential procedures.
 - `<Tabs>` for parallel alternatives the reader picks one of, such as web editor vs CLI or package managers.
-- `<Card>` and `<CardGroup>` for emphasizing links to other pages with context.
+- `<Card>` and `<Columns>` for emphasizing links to other pages with context.
 - `<Accordion>` for content most readers skip, such as troubleshooting or edge cases. Never for required steps.
