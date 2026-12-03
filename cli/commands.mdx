@@ -43,6 +43,8 @@ mint dev [flags]
 | `--local-schema` | Allow locally hosted OpenAPI files served over HTTP. |
 | `--classic` | Preview with the classic Mintlify client instead of the default client. |
 
+On a site that uses [theme version 2](/customize/themes#theme-versions), `mint dev` runs the [theme version 2 component checks](#theme-version-2-component-checks) while you edit. It prints a summary line with the path to a JSON report of the current warnings, then prints new warnings each time you save.
+
 ---
 
 ## `mint signup`
@@ -426,6 +428,7 @@ Without a topic, the command lists the available topics and when to use each one
 | `access` | `team` |
 | `automate` | |
 | `migrate` | |
+| `upgrade` | |
 | `troubleshoot` | |
 
 The command needs an internet connection. If a topic doesn't exist, the command exits with an error. Run `mint instructions` to see valid topics.
@@ -585,7 +588,7 @@ The strict build runs only when no rule reports an error and at least one select
 | `--files` | One or more file paths or globs to limit page checks to. Site-wide checks and the build still cover the whole site. |
 | `--disable` | Turn off rules or groups. Pass a comma-separated list, or `all` to turn off every rule. Parse errors are still reported. Use `--disable openapi` to skip OpenAPI checks. |
 | `--enable` | Turn on rules or groups. Pass a comma-separated list. Use it with `--disable all` to run only specific rules. |
-| `--fix` | Write the available automatic fixes to your files, then check again. Only rules that offer a fix (`void-tags`, `duplicate-h1`, and `unknown-component`) change files. |
+| `--fix` | Write the available automatic fixes to your files, then check again. Only rules that offer a fix (`void-tags`, `duplicate-h1`, `unknown-component`, and on theme version 2 sites `removed-component`, `deprecated-component`, `removed-prop`, `invalid-value`, and `kbd-shortcut`) change files. |
 | `--format` | Output format: `text` (default) or `json`. With `json`, the command prints one JSON report on stdout and nothing else. |
 | `--no-build` | Skip the strict build, so the command doesn't download the Mintlify client. Remote OpenAPI specifications are still fetched unless you disable the `openapi` rules. |
 | `--groups` | Space-separated list of user groups to mock for validation. For example, `--groups admin user`. |
@@ -638,6 +641,27 @@ mint validate --disable all --enable content
 <Note>
   Use `mint validate` instead of the deprecated standalone `mint openapi-check` command.
 </Note>
+
+### Theme version 2 component checks
+
+On a site that uses [theme version 2](/customize/themes#theme-versions), `mint validate` also checks how your pages use components. These rules are in the `content` group and report warnings. Each warning gives the line, what renders instead, and what to write. Sites on theme version 1 don't run these rules.
+
+| Rule | Description |
+| --- | --- |
+| `removed-component` | Reports components that don't render, such as `<Tile>` and `<View>`. `--fix` renames `<Tip>` to `<Check>` and `<CardGroup>` to `<Columns>`. |
+| `deprecated-component` | Reports components that still render but have a replacement. `--fix` renames them. |
+| `pending-component` | Reports components that render only their content, without their own styling. |
+| `removed-prop` | Reports props that components don't read. `--fix` removes them. |
+| `unknown-prop` | Reports props that a component doesn't take. |
+| `invalid-value` | Reports prop values outside the allowed set, including version 1 values. `--fix` replaces a value that has one replacement, such as `color="gray"` with `color="grey"`. |
+| `missing-prop` | Reports a missing prop that a component needs to render. |
+| `component-placement` | Reports a component part outside its parent, such as `<Step>` outside `<Steps>`. |
+| `dropped-child` | Reports a child that its parent component doesn't render. |
+| `nested-link` | Reports a `<Tooltip>` whose trigger text contains a link. These tooltips don't show. |
+| `removed-page-mode` | Reports the `wide`, `center`, and `frame` page modes. |
+| `kbd-shortcut` | Reports keyboard shortcuts split across several `<kbd>` tags or written so readers can't read them. `--fix` rewrites them. |
+
+On any site, `mint validate` and `mint dev` warn if `themeVersion` is a version that your theme doesn't have. Your site renders version 1 in that case.
 
 ---
 
@@ -811,6 +835,24 @@ mint migrate --from gitbook
 # Migrate a Docusaurus site with Claude Code
 mint migrate --agent claude --from docusaurus
 ```
+
+---
+
+## `mint upgrade`
+
+Upgrade your site to the latest version of its theme. See [Upgrade your theme](/customize/upgrade-theme).
+
+```bash
+mint upgrade [flags]
+```
+
+| Flag | Description |
+| --- | --- |
+| `--agent` | After the upgrade, start a coding agent to fix the remaining items. Accepts `claude`, `codex`, `cursor`, or `gemini`. |
+
+`mint upgrade` applies the fixes from the [component checks](#theme-version-2-component-checks) that have one safe answer and sets `themeVersion` in `docs.json`. Then it prints a report of what to fix by hand and each place your custom CSS and JavaScript use a selector that the latest theme version doesn't render. It doesn't change `theme`.
+
+Run the command in the folder that contains `docs.json`. The folder must be in a Git repository with no uncommitted changes, so you can review and undo the edits. On a site that's already on the latest version, the command only prints the report.
 
 ---
 
