@@ -56,6 +56,8 @@ Google's defaults apply: [headings](https://developers.google.com/style/headings
 
 Use callouts sparingly. Never put multiple callouts back-to-back.
 
+Don't use `<Tip>`. It doesn't render on theme version 2. Use `<Note>` instead.
+
 | Component | Use for |
 | --- | --- |
 | `<Info>` | Plan and availability requirements: "X requires a Pro or Enterprise plan." One sentence, with a pricing link. |
@@ -64,6 +66,8 @@ Use callouts sparingly. Never put multiple callouts back-to-back.
 | `<Check>` | Use to signal a procedure or task is done with a confirmation message |
 
 ## Other components
+
+Use only components that render on theme version 2. Don't use `<CardGroup>`, `<Tile>`, `<View>`, or `<GitHub>`. The [upgrade guide](../customize/upgrade-theme.mdx#removed-components) lists their replacements. `mint validate` warns about them on theme version 2 sites.
 
 - `<Steps>` for sequential procedures.
 - `<Tabs>` for parallel alternatives the reader picks one of, such as web editor vs CLI or package managers.

@@ -31,6 +31,7 @@ In general, Mintlify product names are lowercase if they are terms commonly used
 | Mintlify MCP | admin MCP, Admin MCP | The authenticated MCP server at `mcp.mintlify.com` that edits content and settings. "Admin MCP" was the previous name; mention it only in the changelog and glossary. |
 | docs MCP | search MCP, hosted MCP | The MCP server Mintlify hosts for each published site. Capitalize it only at the start of a sentence or heading. "Search MCP" and "hosted MCP" were previous names; mention them only in the changelog and glossary. |
 | Free, Pro, Enterprise | Growth, Hobby | Current plan names. |
+| theme version 2, theme version 1 | v2, Mintlify v2, Rebuilt, new theme, legacy theme | Use only when the reader needs to tell the versions apart. Otherwise describe the product without a version. "Mintlify v2" and "Rebuilt" are marketing names. |
 | sign in, sign in to | log in, login (as a verb), sign into | |
 
 ## Technical terms
