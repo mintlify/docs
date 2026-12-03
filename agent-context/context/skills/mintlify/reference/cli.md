@@ -11,6 +11,7 @@ Available on all commands.
 | Flag | Description |
 |------|-------------|
 | `--telemetry`, `-t` | Enable or disable usage telemetry. |
+| `--region` | Region to connect to: `us` (default) or `eu`. Saved for later commands; `MINTLIFY_REGION` sets it for one run. In `eu`, `mint deploy`, `mint claim`, and `mint analytics` are unavailable, telemetry is off, and `mint agent setup` adds no MCP. |
 | `--help`, `-h` | Display help for the command. |
 | `--version`, `-v` | Display the CLI version. Alias for `mint version`. |
 
@@ -103,7 +104,7 @@ Query documentation analytics from the terminal. Requires `mint login` and a Pro
 
 ## Configuration
 
-- `mint config set <key> <value>` — Persist a config value. Valid keys: `subdomain`, plus `dateFrom` and `dateTo` (defaults for `mint analytics`).
+- `mint config set <key> <value>` — Persist a config value. Valid keys: `subdomain`, `region` (`us` or `eu`), plus `dateFrom` and `dateTo` (defaults for `mint analytics`).
 - `mint config get <key>` — Read a stored config value.
 - `mint config clear <key>` — Remove a stored config value.
 - `mint config set autoUpdate false` — Turn off automatic updates.
