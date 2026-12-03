@@ -110,15 +110,6 @@ The `summary` field is the endpoint's page title and sidebar label unless the pa
 - Remove deprecated features rather than keeping "deprecated" callouts, except during an announced migration window.
 - Update screenshots when the UI changes.
 
-## Theme versions
-
-The Mint, Maple, Luma, and Linden themes have two versions, set with `themeVersion` in `docs.json`. New sites use version 2. Existing sites stay on version 1 until they upgrade.
-
-- Describe theme version 2 as the product. Write pages for how version 2 works.
-- When version 1 works differently in a way that changes what the reader writes or sees, add a `<Note>` where the reader runs into it. Start it with "On theme version 1," and link the first mention on a page to [Theme versions](../customize/themes.mdx#theme-versions).
-- Skip version 1 notes for visual differences and for markup or CSS details. CSS selectors for each version belong on [Custom scripts](../customize/custom-scripts.mdx).
-- Keep pages for components that only work on version 1, with a note at the top that names the replacement. Don't hide them, since readers on version 1 and their agents need to find them.
-
 ## Changelog
 
 - Our changelog updates weekly with new releases, improvements, and bug fixes.
