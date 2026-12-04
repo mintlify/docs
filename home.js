@@ -8,9 +8,10 @@ document.addEventListener('click', async (event) => {
     return;
   }
   if (!label) return;
-  label.textContent = 'Copied';
+  label.dataset.originalText ??= label.textContent;
+  label.textContent = label.dataset.copiedText ?? 'Copied';
   clearTimeout(button.copyTimer);
   button.copyTimer = setTimeout(() => {
-    label.textContent = 'Copy prompt';
+    label.textContent = label.dataset.originalText;
   }, 1600);
 });
