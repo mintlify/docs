@@ -42,6 +42,8 @@ mint dev [flags]
 | `--local-schema` | 允许通过 HTTP 提供的本地托管 OpenAPI 文件。 |
 | `--classic` | 使用经典版 Mintlify 客户端而非默认客户端进行预览。 |
 
+`mint dev` 会在你编辑时运行[组件检查](#component-checks)。它会打印一行摘要，其中包含当前警告的 JSON 报告路径，之后每次保存时都会打印新的警告。
+
 ---
 
 <div id="mint-signup">
@@ -471,6 +473,7 @@ mint instructions [topic] [subtopic]
 | `access` | `team` |
 | `automate` | |
 | `migrate` | |
+| `upgrade` | |
 | `troubleshoot` | |
 
 该命令需要联网。如果主题不存在，命令会以错误退出。运行 `mint instructions` 查看有效主题。
@@ -642,7 +645,7 @@ mint validate [flags]
 | `--files` | 一个或多个文件路径或 glob，用于限定页面检查的范围。全站检查和构建仍覆盖整个站点。 |
 | `--disable` | 关闭规则或分组。传入逗号分隔的列表，或传入 `all` 以关闭所有规则。解析错误仍会被报告。使用 `--disable openapi` 跳过 OpenAPI 检查。 |
 | `--enable` | 开启规则或分组。传入逗号分隔的列表。与 `--disable all` 一起使用，可仅运行特定规则。 |
-| `--fix` | 将可用的自动修复写入文件，然后重新检查。只有提供修复的规则（`void-tags`、`duplicate-h1` 和 `unknown-component`）会修改文件。 |
+| `--fix` | 将可用的自动修复写入文件，然后重新检查。只有提供修复的规则（`void-tags`、`duplicate-h1`、`unknown-component`、`removed-component`、`deprecated-component`、`removed-prop`、`invalid-value` 和 `kbd-shortcut`）会修改文件。 |
 | `--format` | 输出格式：`text`（默认）或 `json`。使用 `json` 时，该命令仅在 stdout 上输出一份 JSON 报告，不输出其他内容。 |
 | `--no-build` | 跳过严格构建，使该命令不下载 Mintlify 客户端。除非禁用 `openapi` 规则，否则仍会获取远程 OpenAPI 规范。 |
 | `--groups` | 以空格分隔的用户组列表，用于模拟验证。例如 `--groups admin user`。 |
@@ -695,6 +698,29 @@ mint validate --disable all --enable content
 <Note>
   请改用 `mint validate`，而不是已弃用的独立 `mint openapi-check` 命令。
 </Note>
+
+<div id="component-checks">
+  ### 组件检查
+</div>
+
+`mint validate` 还会检查你的页面如何使用组件。这些规则属于 `content` 组，并报告警告。每条警告都会给出行号、实际渲染的内容以及应该如何编写。
+
+| 规则 | 说明 |
+| --- | --- |
+| `removed-component` | 报告无法渲染的组件，例如 `<Tile>` 和 `<View>`。`--fix` 会将 `<Tip>` 重命名为 `<Check>`，将 `<CardGroup>` 重命名为 `<Columns>`。 |
+| `deprecated-component` | 报告仍可渲染但已有替代项的组件。`--fix` 会重命名它们。 |
+| `pending-component` | 报告只渲染其内容、不带自身样式的组件。 |
+| `removed-prop` | 报告组件不会读取的 props。`--fix` 会删除它们。 |
+| `unknown-prop` | 报告组件不接受的 props。 |
+| `invalid-value` | 报告超出允许范围的 prop 值。`--fix` 会替换只有一个替代值的值，例如将 `color="gray"` 替换为 `color="grey"`。 |
+| `missing-prop` | 报告组件渲染所需但缺失的 prop。 |
+| `component-placement` | 报告位于其父组件之外的组件部分，例如位于 `<Steps>` 之外的 `<Step>`。 |
+| `dropped-child` | 报告父组件不会渲染的子元素。 |
+| `nested-link` | 报告触发文本中包含链接的 `<Tooltip>`。这类工具提示不会显示。 |
+| `removed-page-mode` | 报告 `wide`、`center` 和 `frame` 页面模式。 |
+| `kbd-shortcut` | 报告拆分到多个 `<kbd>` 标签中或写法让读者无法读懂的键盘快捷键。`--fix` 会重写它们。 |
+
+在任何站点上，如果 `themeVersion` 是你的主题没有的版本，`mint validate` 和 `mint dev` 都会发出警告。这种情况下，你的站点会渲染版本 1。
 
 ---
 
@@ -884,6 +910,26 @@ mint migrate --from gitbook
 # 使用 Claude Code 迁移 Docusaurus 站点
 mint migrate --agent claude --from docusaurus
 ```
+
+---
+
+<div id="mint-upgrade">
+  ## `mint upgrade`
+</div>
+
+将你的站点升级到其主题的最新版本。请参阅[升级你的主题](/zh/customize/upgrade-theme)。
+
+```bash
+mint upgrade [flags]
+```
+
+| Flag | 说明 |
+| --- | --- |
+| `--agent` | 升级后，启动一个编码智能体来修复剩余项。可选值为 `claude`、`codex`、`cursor` 或 `gemini`。 |
+
+`mint upgrade` 会应用[组件检查](#component-checks)中只有一个安全答案的修复，并在 `docs.json` 中设置 `themeVersion`。然后，它会打印一份报告，列出需要手动修复的内容，以及你的自定义 CSS 和 JavaScript 中使用了最新主题版本不再渲染的选择器的每个位置。它不会更改 `theme`。
+
+请在包含 `docs.json` 的文件夹中运行该命令。该文件夹必须位于没有未提交更改的 Git 仓库中，以便你可以查看并撤销这些修改。对于已经使用最新版本的站点，该命令只会打印报告。
 
 ---
 
