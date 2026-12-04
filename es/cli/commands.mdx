@@ -42,6 +42,8 @@ mint dev [flags]
 | `--local-schema` | Permitir archivos OpenAPI alojados localmente servidos por HTTP. |
 | `--classic` | Obtener la vista previa con el cliente clásico de Mintlify en lugar del cliente predeterminado. |
 
+`mint dev` ejecuta las [comprobaciones de componentes](#component-checks) mientras editas. Imprime una línea de resumen con la ruta a un informe JSON de las advertencias actuales y luego imprime las advertencias nuevas cada vez que guardas.
+
 ---
 
 <div id="mint-signup">
@@ -471,6 +473,7 @@ Sin un tema, el comando enumera los temas disponibles y cuándo usar cada uno. C
 | `access` | `team` |
 | `automate` | |
 | `migrate` | |
+| `upgrade` | |
 | `troubleshoot` | |
 
 El comando necesita conexión a internet. Si un tema no existe, el comando termina con un error. Ejecuta `mint instructions` para ver los temas válidos.
@@ -642,7 +645,7 @@ La compilación estricta solo se ejecuta cuando ninguna regla informa un error y
 | `--files` | Una o más rutas de archivo o globs a los que limitar las comprobaciones de páginas. Las comprobaciones de todo el sitio y la compilación siguen cubriendo el sitio completo. |
 | `--disable` | Desactiva reglas o grupos. Pasa una lista separada por comas, o `all` para desactivar todas las reglas. Los errores de análisis se siguen informando. Usa `--disable openapi` para omitir las comprobaciones de OpenAPI. |
 | `--enable` | Activa reglas o grupos. Pasa una lista separada por comas. Úsalo con `--disable all` para ejecutar solo reglas específicas. |
-| `--fix` | Escribe las correcciones automáticas disponibles en tus archivos y luego vuelve a comprobar. Solo las reglas que ofrecen una corrección (`void-tags`, `duplicate-h1` y `unknown-component`) modifican archivos. |
+| `--fix` | Escribe las correcciones automáticas disponibles en tus archivos y luego vuelve a comprobar. Solo las reglas que ofrecen una corrección (`void-tags`, `duplicate-h1`, `unknown-component`, `removed-component`, `deprecated-component`, `removed-prop`, `invalid-value` y `kbd-shortcut`) modifican archivos. |
 | `--format` | Formato de salida: `text` (predeterminado) o `json`. Con `json`, el comando imprime un único informe JSON en stdout y nada más. |
 | `--no-build` | Omite la compilación estricta, por lo que el comando no descarga el cliente de Mintlify. Las especificaciones OpenAPI remotas se siguen descargando, salvo que desactives las reglas `openapi`. |
 | `--groups` | Lista separada por espacios de grupos de usuarios a simular para la validación. Por ejemplo, `--groups admin user`. |
@@ -695,6 +698,29 @@ mint validate --disable all --enable content
 <Note>
   Usa `mint validate` en lugar del comando independiente `mint openapi-check`, que está obsoleto.
 </Note>
+
+<div id="component-checks">
+  ### Comprobaciones de componentes
+</div>
+
+`mint validate` también comprueba cómo usan tus páginas los componentes. Estas reglas pertenecen al grupo `content` y notifican advertencias. Cada advertencia indica la línea, qué se renderiza en su lugar y qué debes escribir.
+
+| Regla | Descripción |
+| --- | --- |
+| `removed-component` | Notifica los componentes que no se renderizan, como `<Tile>` y `<View>`. `--fix` cambia `<Tip>` por `<Check>` y `<CardGroup>` por `<Columns>`. |
+| `deprecated-component` | Notifica los componentes que todavía se renderizan pero tienen un reemplazo. `--fix` les cambia el nombre. |
+| `pending-component` | Notifica los componentes que solo renderizan su contenido, sin su propio estilo. |
+| `removed-prop` | Notifica las props que los componentes no leen. `--fix` las elimina. |
+| `unknown-prop` | Notifica las props que un componente no acepta. |
+| `invalid-value` | Notifica los valores de props fuera del conjunto permitido. `--fix` reemplaza un valor que tiene un único reemplazo, como `color="gray"` por `color="grey"`. |
+| `missing-prop` | Notifica la falta de una prop que un componente necesita para renderizarse. |
+| `component-placement` | Notifica una parte de un componente fuera de su componente principal, como `<Step>` fuera de `<Steps>`. |
+| `dropped-child` | Notifica un elemento hijo que su componente principal no renderiza. |
+| `nested-link` | Notifica un `<Tooltip>` cuyo texto activador contiene un enlace. Estos tooltips no se muestran. |
+| `removed-page-mode` | Notifica los modos de página `wide`, `center` y `frame`. |
+| `kbd-shortcut` | Notifica los atajos de teclado divididos en varias etiquetas `<kbd>` o escritos de forma que los lectores no pueden leerlos. `--fix` los reescribe. |
+
+En cualquier sitio, `mint validate` y `mint dev` muestran una advertencia si `themeVersion` es una versión que tu tema no tiene. En ese caso, tu sitio renderiza la versión 1.
 
 ---
 
@@ -884,6 +910,26 @@ mint migrate --from gitbook
 # Migrar un sitio de Docusaurus con Claude Code
 mint migrate --agent claude --from docusaurus
 ```
+
+---
+
+<div id="mint-upgrade">
+  ## `mint upgrade`
+</div>
+
+Actualiza tu sitio a la versión más reciente de su tema. Consulta [Actualiza tu tema](/es/customize/upgrade-theme).
+
+```bash
+mint upgrade [flags]
+```
+
+| Flag | Descripción |
+| --- | --- |
+| `--agent` | Después de la actualización, inicia un agente de programación para corregir los elementos restantes. Acepta `claude`, `codex`, `cursor` o `gemini`. |
+
+`mint upgrade` aplica las correcciones de las [comprobaciones de componentes](#component-checks) que tienen una única respuesta segura y establece `themeVersion` en `docs.json`. Luego imprime un informe de lo que debes corregir manualmente y de cada lugar donde tu CSS y JavaScript personalizados usan un selector que la versión más reciente del tema no renderiza. No cambia `theme`.
+
+Ejecuta el comando en la carpeta que contiene `docs.json`. La carpeta debe estar en un repositorio de Git sin cambios sin confirmar, para que puedas revisar y deshacer las modificaciones. En un sitio que ya está en la versión más reciente, el comando solo imprime el informe.
 
 ---
 
