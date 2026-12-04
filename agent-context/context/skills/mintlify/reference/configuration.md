@@ -74,7 +74,7 @@ The SKILL.md file lists common frontmatter fields. Here are the supported fields
 | `hideApiMarker` | boolean | Hide the HTTP method badge next to the page title in the sidebar. |
 | `contextual` | object | Override the site-wide contextual menu (`options`, `display`) for this page. `options: []` disables it. |
 | `groups` | string[] | Limit the page to users in specific groups. With authentication, restricts access. With standalone personalization, only controls navigation visibility. Users can still open the page by direct URL. |
-| `mode` | string | Page layout: `default`, `wide`, `custom`, `frame`, `center`, `assistant`. |
+| `mode` | string | Page layout: `default`, `custom`, `assistant`. Theme version 1 also has `wide`, `frame`, `center`. |
 | `keywords` | array | Search terms for internal search and SEO. |
 | `api` | string | API endpoint for interactive playground (e.g., `"POST /users"`). |
 | `openapi` | string | OpenAPI endpoint reference (e.g., `"GET /endpoint"`). |
@@ -96,7 +96,7 @@ Any other key is accepted as custom frontmatter (e.g. `product: "API"`).
 
 ## Page modes
 
-Control page layout with the `mode` frontmatter field.
+Control page layout with the `mode` frontmatter field. On theme version 2, `wide`, `frame`, and `center` are removed: those pages use the default layout, and `mint validate` warns about them. To keep one of those layouts on version 2, remove `mode` and add the custom CSS from `https://mintlify.com/docs/customize/upgrade-theme.md#removed-page-modes`, which targets the page through `[data-page-href]`.
 
 ```yaml
 # Default: standard layout with sidebar and table of contents
@@ -104,7 +104,7 @@ Control page layout with the `mode` frontmatter field.
 title: "Page title"
 ---
 
-# Wide: hides table of contents for extra horizontal space
+# Wide (version 1): hides table of contents for extra horizontal space
 ---
 title: "Page title"
 mode: "wide"
@@ -116,13 +116,13 @@ title: "Page title"
 mode: "custom"
 ---
 
-# Frame: like custom but keeps sidebar
+# Frame (version 1): like custom but keeps sidebar
 ---
 title: "Page title"
 mode: "frame"
 ---
 
-# Center: removes sidebar and TOC, centers content (Maple and Almond keep the sidebar)
+# Center (version 1): removes sidebar and TOC, centers content (Maple and Almond keep the sidebar)
 ---
 title: "Page title"
 mode: "center"
@@ -138,6 +138,19 @@ mode: "assistant"
 ## Theme
 
 One of: `mint`, `maple`, `palm`, `willow`, `linden`, `almond`, `aspen`, `sequoia`, `luma`.
+
+### Theme version
+
+`themeVersion` (number, `1` or `2`) sits next to `theme`. Version 2 exists for `mint`, `maple`, `luma`, `linden`, `almond`, and `sequoia`; the other themes only have version 1. If `themeVersion` is unset, the site renders version 1. New sites get version 2. On any site, `mint validate` and `mint dev` warn when `themeVersion` is a version the theme doesn't have, and the site renders version 1.
+
+```json
+{
+  "theme": "mint",
+  "themeVersion": 2
+}
+```
+
+To move an existing site to version 2, run `mint upgrade` instead of setting `themeVersion` by hand; see SKILL.md under Theme versions. Version 2 changes components, page modes, and custom CSS hooks. On a version 2 `linden` site the default font is JetBrains Mono; version 1 uses Paper Mono.
 
 | Theme | Character |
 |-------|-----------|
@@ -163,7 +176,7 @@ One of: `mint`, `maple`, `palm`, `willow`, `linden`, `almond`, `aspen`, `sequoia
 
 - `primary` (required): Main color, generally for emphasis in light mode.
 - `light`: Color for emphasis in dark mode.
-- `dark`: Color for buttons and hover states.
+- `dark`: On theme version 1, color for buttons and hover states. On theme version 2, buttons, the navbar call to action, and the banner use `primary` in light mode and `light` in dark mode; `dark` is available to custom CSS as `--primary-dark`.
 
 All values must be hex codes starting with `#`.
 
@@ -262,6 +275,8 @@ Or set separate heading and body fonts. Don't mix this form with top-level `fami
 
 - `decoration`: `"gradient"`, `"grid"`, or `"windows"`.
 
+On theme version 2, `image` (one image, or `light` and `dark`) is fixed at the top right behind the page, and without `color` the background is a gray tinted with the primary color.
+
 ## Styling
 
 ```json
@@ -350,7 +365,7 @@ Valid social keys: `x`, `website`, `facebook`, `youtube`, `discord`, `slack`, `g
 - `content` (required): Supports basic Markdown (links, bold, italic). Custom components are not supported.
 - `dismissible`: Show a close button. Stays hidden for a user until content changes. Default: `false`.
 - `type`: Background style. `"info"` (primary color, default), `"warning"` (amber), `"critical"` (red).
-- `color`: Custom background hex. Overrides `type`. Object with optional `light` and `dark` hex keys; a bare hex string is invalid. Banner text is white — choose a dark enough background.
+- `color`: Custom background hex. Overrides `type`. Object with optional `light` and `dark` hex keys; a bare hex string is invalid. On theme version 1, banner text is white, so choose a dark enough background. On theme version 2, the color tints the banner and the text is a darker shade of the same hue.
 
 Language-specific banners can be set inside the `navigation.languages` entries.
 
@@ -407,7 +422,7 @@ Date precedence: (1) the page's `lastUpdatedDate` frontmatter, (2) the date of t
 }
 ```
 
-Controls whether clicking a navigation group navigates to its first page (`true`) or only expands/collapses (`false`).
+Controls whether clicking a navigation group navigates to its first page (`true`) or only expands/collapses (`false`). On theme version 1, only the Mint theme drills down by default. On theme version 2, clicking a closed group that doesn't hold the current page goes to its first page unless `drilldown` is `false` (in the mobile drawer, only when it is `true`).
 
 ## SEO
 
@@ -667,10 +682,12 @@ Add `.css` files to your repository. Class names become available in all MDX fil
 
 ```css
 /* styles.css */
-#navbar {
+[data-layout-item="navbar"] {
   background: #fffff2;
 }
 ```
+
+Version 1 and version 2 render different hooks: on version 1 this is `#navbar`. Check `themeVersion` and see `reference/customization/selectors.md`.
 
 Built-in Tailwind CSS v3 classes are available, including arbitrary values (e.g., `w-[350px]`) and variants (`sm:`, `hover:`, `dark:`). All built-in components except Banner, MDX, Visibility, RequestExample, ResponseExample, Color.Row, and Color.Item accept a `className` prop. Write class names out in full: Mintlify generates CSS only for class names found in the page source, so runtime-assembled names produce no CSS. Avoid the inline `style` prop; it can cause layout shift on page load.
 
