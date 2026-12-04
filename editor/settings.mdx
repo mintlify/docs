@@ -8,7 +8,7 @@ keywords: ["editor", "settings", "ai", "instructions", "publishing", "pull reque
 The editor [settings page](https://app.mintlify.com/settings/project/editor) controls the appearance, publishing behavior, and agent behavior.
 
 - **Appearance**: Personal preferences for how the editor looks and behaves. These apply only to you.
-- **Publishing**: Project-wide defaults for how the editor commits changes and opens pull requests. These apply to everyone who publishes. Admins and editors can update publishing behavior. On Enterprise plans, only admins can change **Auto publish**. Only admins can change **Auto-create branches**.
+- **Publishing**: Project-wide defaults for how the editor commits changes and opens pull requests. These apply to everyone who publishes. Owners, admins, publishers, and editors can update publishing behavior. On Enterprise plans, only admins can change **Auto publish**. Only admins can change **Auto-create branches**.
 - **Reviewing**: Whether changes need approval before they publish, and the rules for approvals. Only admins can change reviewing settings.
 - **Chat**: Persistent instructions for the editor's AI agent.
 - **Danger zone**: Actions that can't be undone.
@@ -65,7 +65,12 @@ If you want editor pull requests to open ready for review immediately, turn off 
 
 When this setting is on, each commit the editor makes lists everyone who made changes in that commit as a co-author. This includes the person who publishes and every teammate whose changes the commit includes. Git providers like GitHub then credit those people alongside the Mintlify bot. This setting is off by default.
 
-Each co-author's name and email are visible to anyone who can see the repository. Co-authors don't need to connect a GitHub account. The editor uses the name on each person's Mintlify account. For the email, it uses their GitHub no-reply email address if they connected a GitHub account to Mintlify, and the email address on their Mintlify account otherwise.
+Each co-author's name and email are visible to anyone who can see the repository. Co-authors don't need to connect a GitHub account. The editor uses the name on each person's Mintlify account. The email depends on whether the repository is private:
+
+- **Private repositories**: The editor uses the person's GitHub no-reply email address if they connected a GitHub account to Mintlify, and the email address on their Mintlify account otherwise.
+- **Public repositories**: The editor uses the person's GitHub no-reply email address if they connected a GitHub account to Mintlify. Otherwise, it lists them by name only, without an email address, so their Mintlify account email never appears in a public commit. People with no connected GitHub account and no name on their Mintlify account aren't listed.
+
+If Mintlify can't check whether the repository is private, it treats the repository as public.
 
 Commits don't list deactivated members as co-authors.
 
@@ -94,7 +99,7 @@ See [Manage branches](/editor/publish#manage-branches) for more information.
 ## Reviewing
 
 <Info>
-  Reviewing settings are in beta and require an [Enterprise plan](https://mintlify.com/pricing?ref=review) and a repository on GitHub or GitLab.
+  Reviewing settings are in beta and require an [Enterprise plan](https://mintlify.com/pricing?ref=review) and a repository on GitHub, GitLab, or Azure Repos.
 </Info>
 
 Only admins can change reviewing settings. The other reviewing settings take effect only while **Require review before publishing** is on, and admins can change them only while it's on.
@@ -107,11 +112,12 @@ When you require review before publishing, only admins can publish changes direc
 - If your deployment branch has branch protection on GitHub, reviews happen on branches, and admins can't publish without review. See [Review with a protected deployment branch](/editor/review#review-with-a-protected-deployment-branch).
 - Reviews work on your deployment branch and on branches you create in the editor. On a branch, an admin or publisher can publish once reviewers approve every changed page. See [Review changes on a branch](/editor/review#review-changes-on-a-branch).
 - On GitLab, your GitLab merge rules still apply when publishing.
+- On Azure Repos, your branch policies still apply when publishing.
 - Turning off this setting closes every open review request.
 
 ### Sync settings with GitHub
 
-When this setting is on, Mintlify copies **Required approvals**, **Dismiss approvals on new changes**, and **Always require branches** from your deployment branch's branch protection rules and rulesets in GitHub. Those settings show the values from GitHub, and you can't change them in Mintlify. When you change branch protection in GitHub, Mintlify picks up the change automatically. For repositories on GitLab, see [Sync settings with GitLab](#sync-settings-with-gitlab).
+When this setting is on, Mintlify copies **Required approvals**, **Dismiss approvals on new changes**, and **Always require branches** from your deployment branch's branch protection rules and rulesets in GitHub. Those settings show the values from GitHub, and you can't change them in Mintlify. When you change branch protection in GitHub, Mintlify picks up the change automatically. For repositories on GitLab or Azure Repos, see [Sync settings with GitLab](#sync-settings-with-gitlab) or [Sync settings with Azure Repos](#sync-settings-with-azure-repos).
 
 This setting is on by default for repositories on GitHub. Mintlify turns it on when you connect a GitHub repository, or when you first turn on **Require review before publishing**, unless you set one of those three settings yourself at the same time. If you turn it off, it stays off when you reconnect or replace your repository.
 
@@ -141,6 +147,24 @@ If Mintlify can't read your rules, the setting says why and you can't turn it on
 
 If you turn off **Sync settings with GitLab**, you can change the settings again.
 
+### Sync settings with Azure Repos
+
+If Mintlify can read the branch policies on your deployment branch, you can sync settings with Azure Repos:
+
+- Each **Minimum number of reviewers** policy requires 10 or fewer reviewers.
+- If more than one of those policies applies, they all handle new pushes the same way.
+- None of those policies requires an approval on the last iteration or on every iteration.
+
+When you enable this setting, Mintlify copies **Required approvals**, **Dismiss approvals on new changes**, and **Always require branches** from your Azure Repos branch policies. Those settings show the values from Azure Repos, and you can't change them in Mintlify. When you change the policies in Azure Repos, Mintlify picks up the change. This setting is off by default.
+
+- **Required approvals** matches the highest minimum number of reviewers that your deployment branch's policies require, or 1 if no policy applies.
+- **Dismiss approvals on new changes** is on when those policies reset approval votes after someone pushes new changes.
+- **Always require branches** is on when your deployment branch has any required branch policy.
+
+If Mintlify can't read your policies, the setting says why and you can't turn it on. If Mintlify later can't read your policies, it keeps the last values it read and the setting says so.
+
+If you turn off **Sync settings with Azure Repos**, you can change the settings again.
+
 ### Required approvals
 
 Set how many reviewers must approve a change before it can publish, from 1 to 10. The default is 1. Each page needs that many approvals from reviewers on the request. The requester's own approval doesn't count, and each reviewer counts once. Review banners and the reviewers list in the **Publish** menu show progress, such as **1 of 2 approvals**.
@@ -155,7 +179,11 @@ When it's off, approved pages stay approved after later edits in the editor. Pag
 
 When this setting is on, editors and publishers must create a branch before they publish changes, even if your deployment branch doesn't have branch protection. They can still edit the deployment branch, but the **Publish** menu shows **Publish from a branch** and asks them to create a branch to request a review and publish. Admins can still publish to the deployment branch directly. This setting is off by default.
 
+On GitHub, if branch protection on your deployment branch requires pull requests, this setting is on, and changes to your deployment branch go through a pull request. To turn off the setting, change your deployment branch's branch protection in GitHub.
+
 On GitLab, if your [deployment token](/deploy/gitlab) can't push to your deployment branch, this setting is on and locked, and everyone, including admins, publishes through branches. To change this, update your deployment branch's protected branch rule in GitLab.
+
+On Azure Repos, branch policies on your deployment branch can also prevent admins from publishing to it directly.
 
 ### Require connected GitHub account for reviewers
 
@@ -163,7 +191,7 @@ When this setting is on, reviewers must [connect their GitHub account](/dashboar
 
 When this setting is off, reviewers approve in Mintlify without connecting GitHub, and the Mintlify GitHub app merges approved changes past your branch protection.
 
-On GitHub Enterprise Server, this setting is off and locked: approvals always go through the Mintlify GitHub app. On GitLab, this setting doesn't appear.
+On GitHub Enterprise Server, this setting is off and locked: approvals always go through the Mintlify GitHub app. On GitLab and Azure Repos, this setting doesn't appear.
 
 Before you turn off this setting, add the Mintlify GitHub app to the bypass list of your deployment branch's protection in GitHub. See [Configure automerge](/guides/configure-automerge) for the steps. In classic branch protection, add the app under **Allow specified actors to bypass required pull requests** instead.
 
@@ -178,7 +206,9 @@ To turn off the setting, click its switch, then click **Turn off** in the **Stop
 
 ### Require connected GitLab account for reviewers
 
-If your repository is on GitLab.com, you can require reviewers to [connect their GitLab account](/dashboard/profile#connect-gitlab) to approve changes on branches. This setting is off by default.
+On a self-hosted GitLab instance, [register the reviewer callback](/deploy/gitlab-self-hosted#let-reviewers-connect-their-gitlab-accounts) before you turn on this setting. Until you do, Mintlify doesn't save it.
+
+If your repository is on GitLab, you can require reviewers to [connect their GitLab account](/dashboard/profile#connect-gitlab) to approve changes on branches. This setting is off by default.
 
 When you enable this setting, reviewers who haven't connected their GitLab account see **Connect GitLab** instead of **Approve** in the review banner. After they connect, approving a branch also approves its pull request in GitLab as the reviewer. GitLab still enforces its own merge rules.
 
@@ -216,7 +246,7 @@ Leave the field empty to remove your instructions.
 
 ## Reset editor
 
-**Reset editor** forces the editor to discard its local state and sync with your Git repository. After you confirm, the editor reloads. Admins and editors can reset the editor.
+**Reset editor** forces the editor to discard its local state and sync with your Git repository. Owners, admins, publishers, and editors can reset the editor. After you confirm, the editor reloads.
 
 Reset the editor if it gets stuck out of sync with your repo, for example if the file tree is empty or shows errors like `Unable to find docs.json`. This can happen even though the file exists on your deployment branch and your live site builds normally.
 
