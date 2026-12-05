@@ -1,32 +1,101 @@
 # Selectors and component state
 
-The [public custom CSS docs](https://mintlify.com/docs/customize/custom-scripts.md) list the ID and class hooks for layout and components. This file covers syntax, state attributes, and component parts that the public list omits. All hooks exist only when their owning element renders.
+Theme version 1 and theme version 2 render different markup. Check `themeVersion` in `docs.json` (version 2 needs `"themeVersion": 2` and the `mint`, `maple`, `luma`, `linden`, `almond`, or `sequoia` theme), then use only that version's section. The [public custom CSS docs](https://mintlify.com/docs/customize/custom-scripts.md) list the hooks for both versions. All hooks exist only when their owning element renders.
 
 ## Syntax
 
 | Syntax                              | Selects                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------- |
+| `[data-layout-item="sidebar"]`      | A version 2 layout region                                                   |
+| `[data-component-item="alert"]`     | A version 2 component or component part                                     |
 | `.card`                             | An element with the `card` class                                            |
 | `card`                              | An element whose tag is `<card>`. It does not match `div.card`.             |
-| `#sidebar`                          | The element with ID `sidebar`. It does not necessarily own the scroll area. |
-| `[data-component-part="card-icon"]` | A nested component part                                                     |
+| `#sidebar`                          | The element with ID `sidebar` (version 1). It does not necessarily own the scroll area. |
+| `[data-component-part="card-icon"]` | A nested component part (version 1)                                         |
 | `html.dark .example-card`           | An authored class in dark mode, including explicit theme selection          |
 
 Native selectors such as `main`, `a`, `img`, `svg`, and `footer` match many unrelated elements. Scope them to an authored class or a known region.
 
-## Layout regions
+## Theme version 2
 
-Target the main layout regions with `[data-layout-item="<region>"]`. Each region has the same hook in every theme, while IDs such as `#sidebar-content` point to different elements in different themes. Regions: `banner`, `topbar`, `mobile-nav`, `sidebar` (outer sidebar panel), `content`, `page-header`, `side-panel` (right panel containing the TOC), `toc`, `pagination`, `footer`, `search-entry`, and `assistant-entry` (both cover desktop and mobile).
+Version 2 has none of version 1's layout IDs (`#navbar`, `#sidebar`, `#content-area`, `#table-of-contents`, `#footer`, `#banner`, `#search-input`, `#chat-assistant-sheet`, `#topbar-cta-button`), component classes (`.callout`, `.code-block`, `.accordion`, `.frame`, `.tree`, `.link`, `.card-group`), `data-callout-type`, `data-search-item`, or the search, assistant, and API page classes. A version 1 selector on a version 2 site matches nothing.
 
-## Page background
+### Layout
+
+Use as `[data-layout-item="<name>"]`.
+
+| Area | Values |
+| ---- | ------ |
+| Page | `header` (sticky banner and navbar), `banner`, `layout` (grid of sidebar, content, and right column), `content` (article column), `article` (has `data-page-href` and `data-page-title`), `background-image` |
+| Page header | `page-header`, `eyebrow`, `page-title`, `page-actions`, `page-description`, `narration-player`; on phones `page-bar`, `page-bar-trigger`, `page-bar-popup` |
+| Right column | `right-rail` (its `data-rail` is `panel`, `examples`, or `toc`), `table-of-contents`, `table-of-contents-item`, `panel` |
+| Navbar | `navbar`, `context-switcher` and `context-switcher-popup` (product and version), `search-entry`, `assistant-entry`, `assistant-search`, `navbar-links`, `navbar-primary` (the primary CTA button itself), `login`, `logout`, `language-menu`, `language-menu-popup`, `more-menu`, `more-menu-popup`, `theme-toggle` |
+| Tabs | `tabs`, `tabs-item` (each tab, also in the phone menu), `tabs-more`, `tabs-item-popup`, `tabs-more-popup` |
+| Small screens | `mobile-nav` (tablet drawer), `phone-nav`, `phone-nav-trigger`, `floating-actions` (phone search, assistant, and menu buttons). `phone-nav` sections have `data-phone-nav-section` `switcher`, `picker`, or `cta`. |
+| Sidebar | `sidebar`, `dropdown-switcher`, `dropdown-switcher-popup`, `global-anchors`, `sidebar-anchor`, `sidebar-group`, `sidebar-group-trigger`, `sidebar-item` (page row), `sidebar-label`, `sidebar-external-mark`. The anchors list has `data-sidebar-section="anchors"` and the page tree `data-sidebar-section="items"`. |
+| Footers | `page-footer`, `page-feedback`, `feedback-form`, `pagination`, `pagination-previous`, `pagination-next`, `footer`, `footer-column`, `footer-link`, `footer-socials`, `footer-social`, `powered-by` |
+| Search | `search` (the palette), `search-input`, `search-result`, `search-filter`, `search-filter-popup`, `search-page` (the `/search` page) |
+| Assistant | `assistant-sheet`, `assistant`, `assistant-header`, `assistant-conversation`, `assistant-attachment`, `assistant-code-block`, `assistant-composer`, `assistant-input`, `assistant-send`, `assistant-clear`, `assistant-close`, `assistant-disclaimer`, `assistant-contact-form`, `text-selection` (the **Add to assistant** button) |
+| 404 page | `not-found`, `not-found-suggestions` |
+
+Inside the search palette, parts also have `data-component-item` values: `command-popup`, `command-input`, `command-item`, `command-link-item`, `command-item-text`, `command-item-path`, `command-item-description`, `command-footer`. Matches are `mark` elements. Group-root directories have `[data-component-name="directory"]` with `data-directory-style`.
+
+### Components
+
+Use as `[data-component-item="<name>"]`.
+
+| Component | Values |
+| --------- | ------ |
+| Callouts | `alert`, with `data-variant` `info`, `success`, `warning`, `destructive`, or `default`. Inspect which variant each callout type renders. |
+| Accordion | `accordion` (its `data-variant` tells a single accordion from a group), `accordion-item`, `accordion-trigger`, `accordion-title`, `accordion-description`, `accordion-panel` |
+| Badge | `badge`, `badge-label` |
+| Code | `code-block` and its parts |
+| Steps | `steps`, `steps-item`, `steps-marker`, `steps-title`, `steps-anchor` |
+| Tabs | `tabs`, `tabs-list`, `tabs-tab`, `tabs-panel` |
+| Tooltip | `tooltip-trigger`, `tooltip-trigger-icon`, `tooltip-popup` |
+| Tree | `tree`, `tree-item`, `tree-row`, `tree-label`, `tree-folder-icon`, `tree-file-icon` |
+| Frame | `frame`, `frame-content`, `frame-caption`, `frame-hint` |
+| Update | `changelog`, `changelog-month`, `changelog-entry`, `changelog-date`, `changelog-header`, `changelog-title`, `changelog-version`, `changelog-tags`, `changelog-body` |
+| Other components | `icon`, `mermaid`, `prompt`, `color-palette`, `color-palette-row`, `color-palette-title` |
+| Text | `link`, `link-label`, `link-end-icon`; `list` (with `data-marker`), `list-item`, `list-marker`; `quote`, `quote-text`, `quote-attribution`; `highlight` (from `<mark>`, with `data-color` and `data-background`) |
+| Tables | `docs-table`, `docs-table-scroller`, `docs-table-content` (the `<table>`), `docs-table-header-cell`, `docs-table-cell`, `docs-table-row-header` |
+| Math | `formula-inline`, `formula-block`, `formula-error` |
+| Media | `image`, `image-media`, `video`, `video-loop`, `video-embed` |
+| API pages | `api-endpoint`, `api-fields`, `api-field`, `api-examples`, `api-playground-endpoint` |
+
+GraphQL pages use `[data-component-part="graphql-signature"]`, `graphql-arguments`, `graphql-returns`, `graphql-fields`, `graphql-enum-values`, `graphql-type-links`, and `graphql-deprecation-reason`.
+
+Cards and columns have no documented version 2 hook, and state attributes (current sidebar row, active tab, active TOC item) aren't documented. Inspect the rendered DOM before relying on them.
+
+### Target one page
+
+`<html>` has `data-current-path` on both versions, and the version 2 article has `data-page-href`:
+
+```css
+html[data-current-path="/quickstart"] [data-layout-item="sidebar"] {
+  display: none;
+}
+```
+
+The public docs also show `body:has([data-page-href="/quickstart"]) ...`.
+
+## Theme version 1
+
+Use these hooks only on version 1 sites. `html[data-current-path]` also exists on version 2, and some `data-layout-item` names appear in both versions' lists.
+
+### Layout regions
+
+Target the main layout regions with `[data-layout-item="<region>"]`. These are version 1's region names; version 2 uses a different list (see [Theme version 2](#layout)). Each region has the same hook in every version 1 theme, while IDs such as `#sidebar-content` point to different elements in different themes. Regions: `banner`, `topbar`, `mobile-nav`, `sidebar` (outer sidebar panel), `content`, `page-header`, `side-panel` (right panel containing the TOC), `toc`, `pagination`, `footer`, `search-entry`, and `assistant-entry` (both cover desktop and mobile).
+
+### Page background
 
 The page background is painted by a fixed `span#background-color` (`span#almond-background-color` in almond), not by `html` or `body`. Change its color with `docs.json` `background.color`; target the element only for effects that configuration cannot express.
 
-## Page content
+### Page content
 
 Page content renders inside `#content` (class `mdx-content`). Body paragraphs render as `span[data-as="p"]`, not `<p>`, so `p` selectors miss them. Set body typography on `#content` so paragraphs and lists inherit it, and restyle headings separately if needed.
 
-## State attributes
+### State attributes
 
 | Selector                                                 | Semantics                                                                                 |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -44,7 +113,7 @@ Page content renders inside `#content` (class `mdx-content`). Body paragraphs re
 
 A Card's `disabled` prop removes navigation; it does not add a native `[disabled]` attribute. `[data-state="open"]` exists only on primitives that set it.
 
-## Component parts
+### Component parts
 
 Use as `[data-component-part="<name>"]` or `[data-component-name="<name>"]`. These are observed hooks without a stability promise.
 
@@ -67,7 +136,7 @@ Use as `[data-component-part="<name>"]` or `[data-component-name="<name>"]`. The
 
 `.card-group` is a deprecated alias; author `<Columns>` for new content.
 
-## Table of contents
+### Table of contents
 
 The TOC root `#table-of-contents` also carries `[data-layout-item="toc-content"]`. Parts, as `[data-layout-item="<name>"]`: `toc-title` (the "On this page" heading; its button scrolls to top), `toc-list` (every `ul`, nested ones included), `toc-item` (`li`, also `.toc-item`), `toc-item-link`, `toc-indicator` (themes with a dot marker), `toc-separator`, `toc-actions` (contextual menu with `contextual.display: "toc"`), `toc-button`, `toc-button-icon`, and `toc-button-label`. `toc-button[data-variant]` holds the contextual option ID.
 
@@ -76,13 +145,13 @@ The TOC root `#table-of-contents` also carries `[data-layout-item="toc-content"]
 - The root's `data-shell` (`panel`, `fluid`, `stack`), `data-marker` (`none`, `rail`, `arrow`, `dot`), and `data-look` (`default`, `mono`, `quiet`) vary by theme.
 - Built-in TOC styles sit in a cascade layer with `:where()`, so unlayered custom CSS overrides them.
 
-## Auth controls
+### Auth controls
 
 On sites with authentication, the Log In control carries the class `login-link` and the Log Out control carries `logout-link`, in both the navbar and the sidebar. In the navbar the class is on the link itself. In the sidebar it is on the `<li>`, so match clicks with `event.target.closest(".login-link")`. Some sidebar variants use `href="#"`.
 
-## Search
+### Search
 
-Style the search bar and dialog with `[data-search-item="<block>"]` or `[data-search-item="<block>-<part>"]`. These are documented, stable hooks that persist if internal class names change. Blocks: `trigger` (navbar search bar), `backdrop`, `dialog`, `header` (input area; has `data-disabled` when search is unavailable), `filter-list`, `list` (has `data-loading`), `group` (`data-variant` is `recent`, `full-page-search`, or `results`), `item`, and `footer`. Parts include `trigger-icon`, `trigger-label`, `trigger-hint`, `input`, `header-button`, `filter-trigger`, `filter-content`, `filter-item`, `group-title`, `item-icon`, `item-title`, `item-badge`, `item-breadcrumbs`, and `item-description`. State attributes sit on the named element, for example `[data-search-item="item"][data-highlighted]`: `item[data-highlighted]`, `item-icon[data-variant]` (`page`, `section`, `api-playground`), `item-badge[data-method]` (lowercase HTTP method), `filter-trigger[data-variant]` (`product`, `version`, `tab`), `filter-trigger[data-open]`, `filter-trigger[data-active]`, and `filter-item[data-selected]`.
+Style the search bar and dialog with `[data-search-item="<block>"]` or `[data-search-item="<block>-<part>"]`. On version 1, these are documented, stable hooks that persist if internal class names change. Version 2 doesn't render them. Blocks: `trigger` (navbar search bar), `backdrop`, `dialog`, `header` (input area; has `data-disabled` when search is unavailable), `filter-list`, `list` (has `data-loading`), `group` (`data-variant` is `recent`, `full-page-search`, or `results`), `item`, and `footer`. Parts include `trigger-icon`, `trigger-label`, `trigger-hint`, `input`, `header-button`, `filter-trigger`, `filter-content`, `filter-item`, `group-title`, `item-icon`, `item-title`, `item-badge`, `item-breadcrumbs`, and `item-description`. State attributes sit on the named element, for example `[data-search-item="item"][data-highlighted]`: `item[data-highlighted]`, `item-icon[data-variant]` (`page`, `section`, `api-playground`), `item-badge[data-method]` (lowercase HTTP method), `filter-trigger[data-variant]` (`product`, `version`, `tab`), `filter-trigger[data-open]`, `filter-trigger[data-active]`, and `filter-item[data-selected]`.
 
 ```css
 [data-search-item="item"][data-highlighted] [data-search-item="item-title"] {
@@ -90,6 +159,6 @@ Style the search bar and dialog with `[data-search-item="<block>"]` or `[data-se
 }
 ```
 
-## Conditional and unused hooks
+### Conditional and unused hooks
 
 These hooks exist only on some pages: `#header` (page header; prefer `[data-layout-item="page-header"]`), `#feedback-thumbs-up` and `#feedback-thumbs-down` (when thumbs feedback is on), `.nav-anchor` (mint-style anchors), and on API pages `.api-section`, `.api-section-heading`, `.api-section-heading-title`, `.api-section-heading-subtitle`, `.tryit-button`, and `.method-pill`. Language options use `[id^="localization-select-item-"]`, and pagination titles use `[data-component-part="pagination-title"]`. Not rendered on current sites: `#mobile-nav-content`, `.columns`, `.pagination-title`.
