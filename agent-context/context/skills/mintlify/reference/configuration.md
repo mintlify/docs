@@ -4,7 +4,7 @@ Full docs.json settings, snippets, hidden pages, and custom CSS/JS.
 
 ## docs.json
 
-The `docs.json` file controls the entire site. Required fields: `theme`, `name`, `colors.primary`, and `navigation`.
+The `docs.json` file controls the entire site. Required fields: `theme`, `name`, `colors.primary`, and `navigation`. New sites also set `"themeVersion": 2`; see [Theme version](#theme-version).
 
 Minimal valid `docs.json`:
 
