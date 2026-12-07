@@ -4,7 +4,7 @@ Full docs.json settings, snippets, hidden pages, and custom CSS/JS.
 
 ## docs.json
 
-The `docs.json` file controls the entire site. Required fields: `theme`, `name`, `colors.primary`, and `navigation`.
+The `docs.json` file controls the entire site. Required fields: `theme`, `name`, `colors.primary`, and `navigation`. New sites also set `"themeVersion": 2`; see [Theme version](#theme-version).
 
 Minimal valid `docs.json`:
 
@@ -12,6 +12,7 @@ Minimal valid `docs.json`:
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
+  "themeVersion": 2,
   "name": "Your Docs",
   "colors": {
     "primary": "#3B82F6"
@@ -37,6 +38,7 @@ Use `$ref` at any level of `docs.json` to load configuration from another JSON f
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
+  "themeVersion": 2,
   "name": "Your Docs",
   "colors": { "primary": "#3B82F6" },
   "navigation": {
