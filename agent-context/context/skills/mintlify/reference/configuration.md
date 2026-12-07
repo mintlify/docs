@@ -12,6 +12,7 @@ Minimal valid `docs.json`:
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
+  "themeVersion": 2,
   "name": "Your Docs",
   "colors": {
     "primary": "#3B82F6"
@@ -37,6 +38,7 @@ Use `$ref` at any level of `docs.json` to load configuration from another JSON f
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
+  "themeVersion": 2,
   "name": "Your Docs",
   "colors": { "primary": "#3B82F6" },
   "navigation": {
