@@ -79,7 +79,7 @@ Flags:
 - `--files <paths...>`: Limit page checks to specific `.md` or `.mdx` files or globs. Site-wide checks and the build still cover the whole site.
 - `--disable <list>` and `--enable <list>`: Turn rules or groups off or on. Comma-separated rule ids, groups (`content`, `nav`, `config`, `openapi`), or `all`. For example, `--disable all --enable content` runs only content rules (`missing-file` and `import-error` still run the build). `parse-error` can't be turned off.
 - `--disable openapi`: Skip OpenAPI checks. `mint validate` no longer accepts `--disable-openapi`; `mint dev` and `mint export` still do.
-- `--no-build`: Skip the strict build, so no client download is needed.
+- `--no-build`: Skip the strict build.
 - `--fix`: Write the available automatic fixes to disk, then check again. Runs up to five fix passes, since one fix can unlock another, then runs every rule once more for the final report. Skips overlapping fixes and any fix that would make a file parse worse than before. Without `--fix`, output reports how many issues `--fix` would fix. Commit or stash changes first so you can review the edits.
 - `--format json`: Print one JSON report on stdout and nothing else. Other output goes to stderr, and the publish prompt is skipped. If validate can't run, stdout is empty and stderr gets `Error: <message>`.
 - `--groups <groups...>`: Mock user groups (space-separated).
