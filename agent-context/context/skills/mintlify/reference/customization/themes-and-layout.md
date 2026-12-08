@@ -11,7 +11,7 @@ Themes: **mint, maple, palm, willow, linden, almond, aspen, luma, sequoia**.
 All four version 2 themes share one layout and one set of `data-layout-item` and `data-component-item` hooks, so the version 1 per-theme table below doesn't apply.
 
 - A sticky 48px banner and 56px navbar sit over a 270px sidebar, a 720px column, and a 270px table of contents, held to 1920px and centered. Search and Ask AI sit centered in the navbar; the light and dark toggle is at the end of the navbar in Mint and Maple and in the ⋯ menu in Luma.
-- Breakpoints: below 1324px the table of contents hides and a `<Panel>` or API examples flow after the content; from 752px to 1022px the sidebar and tabs move into a drawer (`mobile-nav`); below 752px the column is fluid with 16px sides and navigation moves into the phone menu (`phone-nav`). Test just below and at each one.
+- Breakpoints: below 1324px the table of contents hides and a `<Panel>` or API examples flow after the content; below 752px the column is fluid with 16px sides. In mint, aspen, luma, sequoia, and willow, below 1022px the navbar shows icon-only assistant, search, and menu buttons, and navigation, navbar links, language, and theme move into one menu: a drawer (`mobile-nav`) from 752px to 1022px, and a full-screen menu (`phone-nav`) below 752px. Test just below and at each one.
 - Sticky offsets follow the header's measured height. On windows shorter than 480px and in print, the header and panels stop sticking.
 - The assistant opens in a drawer that floats over the page instead of narrowing the content; below 640px it is a bottom sheet.
 - Tabs that don't fit go into a **More** menu; navbar links that don't fit fold into the ⋯ menu. Both are done in CSS.
