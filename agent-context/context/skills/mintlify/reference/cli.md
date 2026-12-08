@@ -55,7 +55,7 @@ Rules:
 | `openapi-spec` | `openapi` | error | no | no | Specs in `docs.json` or `mint.json` that don't parse or validate, with overlays applied. Remote specs are fetched even with `--no-build`. |
 | `openapi-build` | `openapi` | error | yes | no | OpenAPI pages the build couldn't generate. |
 
-Theme version 2 component checks run only on sites with `"themeVersion": 2` on a theme that has it. They're `content` rules that report warnings, each with its line, what renders instead, and what to write:
+Theme version 2 component checks run only on sites with `"version": 2` on a theme that has it. They're `content` rules that report warnings, each with its line, what renders instead, and what to write:
 
 | Rule | Checks |
 |------|--------|
@@ -72,7 +72,7 @@ Theme version 2 component checks run only on sites with `"themeVersion": 2` on a
 | `removed-page-mode` | The `wide`, `center`, and `frame` page modes. |
 | `kbd-shortcut` | Keyboard shortcuts split across several `<kbd>` tags or written so readers can't read them. `--fix` rewrites them. |
 
-On any site, `mint validate` and `mint dev` warn when `themeVersion` is a version the theme doesn't have; the site then renders version 1.
+On any site, `mint validate` and `mint dev` warn when `version` is a version the theme doesn't have; the site then renders version 1.
 
 Flags:
 
@@ -141,7 +141,7 @@ Query documentation analytics from the terminal. Requires `mint login` and a Pro
 
 ## Theme upgrade
 
-- `mint upgrade`: Move a site to theme version 2. It applies the component check fixes that have one safe answer, sets `themeVersion` in `docs.json` (it never changes `theme`), then prints what to fix by hand, with file and line, and each place custom CSS and JS use a version 1 hook, with the version 2 hook when there is a direct one. Run it in the folder that contains `docs.json`; the folder must be in a Git repository with no uncommitted changes, and the command stops before any edit otherwise. On a site already on version 2, it only reports, so don't set `themeVersion` by hand before running it. `--agent <claude|codex|cursor|gemini>` starts another coding agent to fix the remaining items; don't run it yourself, work through the report instead. Run `mint instructions upgrade` for the current agent guide.
+- `mint upgrade`: Move a site to theme version 2. It applies the component check fixes that have one safe answer, sets `version` in `docs.json` (it never changes `theme`), then prints what to fix by hand, with file and line, and each place custom CSS and JS use a version 1 hook, with the version 2 hook when there is a direct one. Run it in the folder that contains `docs.json`; the folder must be in a Git repository with no uncommitted changes, and the command stops before any edit otherwise. On a site already on version 2, it only reports, so don't set `version` by hand before running it. `--agent <claude|codex|cursor|gemini>` starts another coding agent to fix the remaining items; don't run it yourself, work through the report instead. Run `mint instructions upgrade` for the current agent guide.
 
 ## Maintenance
 

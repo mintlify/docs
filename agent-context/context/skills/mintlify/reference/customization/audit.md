@@ -1,6 +1,6 @@
 # Review existing custom CSS
 
-When asked to review or repair custom CSS, check `themeVersion` in `docs.json` first, then flag selectors likely to break on a Mintlify update and propose a stable replacement for each.
+When asked to review or repair custom CSS, check `version` in `docs.json` first, then flag selectors likely to break on a Mintlify update and propose a stable replacement for each.
 
 On a theme version 2 site, flag every version 1 hook (`#navbar`, `#sidebar`, `#content-area`, `.card`, `.callout`, `.code-block`, `data-component-part`, `data-search-item`, and the others in [selectors](selectors.md#theme-version-1)); they match nothing. Replace each with the `data-layout-item` or `data-component-item` hook in [selectors](selectors.md#theme-version-2). On a version 1 site you're upgrading, `mint upgrade` lists these with their version 2 replacements.
 
