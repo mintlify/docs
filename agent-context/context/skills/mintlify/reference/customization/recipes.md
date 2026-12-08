@@ -1,5 +1,7 @@
 # Customization recipes
 
+Recipes that use built-in hooks say which theme version they're for. Check `version` in `docs.json` first.
+
 ## Highlight files in a project tree
 
 ```mdx
@@ -96,6 +98,22 @@ Send the complete object on every update. On sign-out, call `clearServerVariable
 
 ## Recolor one callout type
 
+Version 2: callouts are `[data-component-item="alert"]`, and the `color` prop is ignored. Inspect which `data-variant` (`info`, `success`, `warning`, `destructive`, `default`) the callout type renders, then:
+
+```css
+[data-component-item="alert"][data-variant="info"] {
+  border-color: #c4b5fd;
+  background-color: #f5f3ff;
+}
+
+html.dark [data-component-item="alert"][data-variant="info"] {
+  border-color: #5b21b6;
+  background-color: rgb(124 58 237 / 0.2);
+}
+```
+
+Version 1:
+
 ```css
 .callout[data-callout-type="note"] {
   border-color: #c4b5fd;
@@ -110,7 +128,9 @@ html.dark .callout[data-callout-type="note"] {
 
 Applies to every Note, including future ones, without editing MDX. Check text contrast in both modes.
 
-## Highlight the sidebar group containing the current page
+## Highlight the sidebar group containing the current page (version 1)
+
+Version 2 has no documented current-page attribute on `[data-layout-item="sidebar-group"]`; inspect the rendered DOM before adapting this.
 
 ```css
 .sidebar-group:has(> li[data-active]) {
@@ -125,6 +145,8 @@ html.dark .sidebar-group:has(> li[data-active]) {
 The `:has()` is anchored to the group and checks only direct children, so it stays cheap. It follows client navigation without JavaScript.
 
 ## Enhance content on every page
+
+This example targets version 1's `#content`. On version 2, use `[data-layout-item="content"] h2[id]` and inspect the heading markup, because version 2 heading text is itself a link to the heading.
 
 ```js
 (() => {
@@ -152,4 +174,4 @@ The `:has()` is anchored to the group and checks only direct children, so it sta
 })();
 ```
 
-The flag keeps one listener per document and the per-heading check keeps one button per heading. Card titles are also `h2` elements; skip them with `heading.closest(".card")` if they should not get a button.
+The flag keeps one listener per document and the per-heading check keeps one button per heading. On version 1, card titles are also `h2` elements; skip them with `heading.closest(".card")` if they should not get a button.

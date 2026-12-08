@@ -11,13 +11,13 @@ Available on all commands.
 | Flag | Description |
 |------|-------------|
 | `--telemetry`, `-t` | Enable or disable usage telemetry. |
-| `--region` | Region to connect to: `us` (default) or `eu`. Saved for later commands; `MINTLIFY_REGION` sets it for one run. In `eu`, `mint deploy`, `mint claim`, and `mint analytics` are unavailable, telemetry is off, and `mint agent setup` adds no MCP. |
+| `--region` | Region to connect to: `us` (default) or `eu`. Saved for later commands; `MINTLIFY_REGION` sets it for one run. In `eu`, `mint deploy`, `mint claim`, and `mint analytics` are unavailable, telemetry is off, and `mint agent setup` uses the MCP URL `https://mcp.eu.mintlify.com`. |
 | `--help`, `-h` | Display help for the command. |
 | `--version`, `-v` | Display the CLI version. Alias for `mint version`. |
 
 ## Local development
 
-- `mint dev`: Start local preview at localhost:3000. `--port` sets the port. `--host` exposes the preview on your network so other devices can open it; without it, the preview only accepts connections at `localhost`. `--no-open` skips browser launch. `--groups` mocks user groups (space-separated, e.g. `--groups admin user`). `--signed-in` previews as a signed-in reader with no groups; without `--signed-in` or `--groups`, the preview shows the signed-out view. `--disable-openapi` skips OpenAPI processing. `--disable-prefetch` disables navigation prefetching. `--local-schema` allows locally-hosted OpenAPI files over HTTP. `--classic` previews with the classic Mintlify client instead of the default client.
+- `mint dev`: Start local preview at localhost:3000. On a theme version 2 site, it runs the theme version 2 component checks (see Validate) while you edit, prints a summary line with the path to a JSON report of current warnings under `~/.mintlify/diagnostics`, and prints new warnings on each save. `--port` sets the port. `--host` exposes the preview on your network so other devices can open it; without it, the preview only accepts connections at `localhost`. `--no-open` skips browser launch. `--groups` mocks user groups (space-separated, e.g. `--groups admin user`). `--signed-in` previews as a signed-in reader with no groups; without `--signed-in` or `--groups`, the preview shows the signed-out view. `--disable-openapi` skips OpenAPI processing. `--disable-prefetch` disables navigation prefetching. `--local-schema` allows locally-hosted OpenAPI files over HTTP. `--classic` previews with the classic Mintlify client instead of the default client. When signed in, `mint dev` in a non-base source of a multi-repo project applies the published site's settings and site-wide custom CSS and JS and serves the repo at its URL path.
   - In a directory with no `docs.json` or `mint.json`, it writes a `docs.json` generated from the directory structure: root Markdown and MDX files go in an **Introduction** group, each top-level folder becomes a group (nested folders become subgroups, and leading number prefixes such as `01-` are dropped from group names), `index` and `readme` pages sort first, and paths starting with `.` or `_`, `node_modules`, `snippets`, and `.mintignore` entries are skipped. The site name comes from `name` in a `package.json` in the directory or its parent, otherwise the directory name.
   - The preview generates each page's OG image from local files at `/_mintlify/og/<page-path>.png` (`index.png` for the home page) and regenerates it on every request. Each page's `og:image` meta tag points to that image unless the page sets a custom `og:image`.
 - `mint og [page]` — Render a page's social preview (OG) image to a PNG using the `docs.json` `thumbnails` settings and page or section `thumbnail` overrides. `page` defaults to `index`. `--preset` (`classic`, `headline`, `minimal`), `--surface` (`brand`, `neutral`), and `--appearance` (`light`, `dark`) try settings without editing `docs.json`. `--output <file>` sets the PNG path (default: a temporary file). `--no-open` skips opening the image; it is also skipped when `CI` is set. Warnings (title too long, missing logo, font load failure, low contrast) don't change the exit code. Exits `1` if `docs.json` is invalid or the page doesn't exist.
@@ -56,12 +56,31 @@ Rules:
 | `openapi-spec` | `openapi` | error | no | no | Specs in `docs.json` or `mint.json` that don't parse or validate, with overlays applied. Remote specs are fetched even with `--no-build`. |
 | `openapi-build` | `openapi` | error | yes | no | OpenAPI pages the build couldn't generate. |
 
+Theme version 2 component checks run only on sites with `"version": 2` on a theme that has it. They're `content` rules that report warnings, each with its line, what renders instead, and what to write:
+
+| Rule | Checks |
+|------|--------|
+| `removed-component` | Components that don't render, such as `<Tile>` and `<View>`. `--fix` renames `<Tip>` to `<Check>` and `<CardGroup>` to `<Columns>`. |
+| `deprecated-component` | Components that still render but have a replacement. `--fix` renames them. |
+| `pending-component` | Components that render only their content, without their own styling. |
+| `removed-prop` | Props a component doesn't read. `--fix` removes them. |
+| `unknown-prop` | Props a component doesn't take. |
+| `invalid-value` | Values outside the allowed set, including version 1 values. `--fix` replaces a value with one replacement, such as `color="gray"` with `color="grey"`. |
+| `missing-prop` | A missing prop a component needs to render. |
+| `component-placement` | A part outside its parent, such as `<Step>` outside `<Steps>`. |
+| `dropped-child` | A child its parent doesn't render. |
+| `nested-link` | A `<Tooltip>` whose trigger text contains a link. These tooltips don't show. |
+| `removed-page-mode` | The `wide`, `center`, and `frame` page modes. |
+| `kbd-shortcut` | Keyboard shortcuts split across several `<kbd>` tags or written so readers can't read them. `--fix` rewrites them. |
+
+On any site, `mint validate` and `mint dev` warn when `version` is a version the theme doesn't have; the site then renders version 1.
+
 Flags:
 
 - `--files <paths...>`: Limit page checks to specific `.md` or `.mdx` files or globs. Site-wide checks and the build still cover the whole site.
 - `--disable <list>` and `--enable <list>`: Turn rules or groups off or on. Comma-separated rule ids, groups (`content`, `nav`, `config`, `openapi`), or `all`. For example, `--disable all --enable content` runs only content rules (`missing-file` and `import-error` still run the build). `parse-error` can't be turned off.
 - `--disable openapi`: Skip OpenAPI checks. `mint validate` no longer accepts `--disable-openapi`; `mint dev` and `mint export` still do.
-- `--no-build`: Skip the strict build, so no client download is needed.
+- `--no-build`: Skip the strict build.
 - `--fix`: Write the available automatic fixes to disk, then check again. Runs up to five fix passes, since one fix can unlock another, then runs every rule once more for the final report. Skips overlapping fixes and any fix that would make a file parse worse than before. Without `--fix`, output reports how many issues `--fix` would fix. Commit or stash changes first so you can review the edits.
 - `--format json`: Print one JSON report on stdout and nothing else. Other output goes to stderr, and the publish prompt is skipped. If validate can't run, stdout is empty and stderr gets `Error: <message>`.
 - `--groups <groups...>`: Mock user groups (space-separated).
@@ -112,7 +131,7 @@ Query documentation analytics from the terminal. Requires `mint login` and a Pro
 ## Coding agent setup
 
 - `mint agent setup`: Install Mintlify skills and add the Mintlify MCP (server name `mintlify`, URL `https://mcp.mintlify.com`) to Claude Code, Codex, or Cursor. Requires Node.js 22.20 or later and npm. `--agent`/`-a` takes one or more of `claude-code`, `codex`, `cursor`; without it, an interactive terminal prompts with detected agents preselected, and a non-interactive run uses detected agents and fails if none are found. `--global`/`-g` configures the user account instead of the current project (project files: `.mcp.json`, `.codex/config.toml`, `.cursor/mcp.json`; global: `~/.claude.json`, `~/.codex/config.toml` or `$CODEX_HOME/config.toml`, `~/.cursor/mcp.json`). Existing configuration is preserved and a matching `mintlify` entry is skipped; a conflicting entry or unparseable file stops setup before skills install. Setup also stops with an error when the Codex configuration defines `mcp_servers` as an inline table (add a `mintlify` entry with `url = "https://mcp.mintlify.com"` to that table by hand) and when `--global` targets Claude Code while `CLAUDE_CONFIG_DIR` is set (run `claude mcp add --scope user --transport http mintlify https://mcp.mintlify.com` instead). Rerunning refreshes the installed skills and overwrites local edits to them. It does not reuse `mint login` credentials: complete OAuth sign-in for `mintlify` in each agent afterward (Claude Code: `/mcp`; Cursor: MCP settings; Codex: the `codex mcp login` command the CLI prints).
-- `mint instructions [topic] [subtopic]`: Print instructions about how to use Mintlify for agents as Markdown. Without a topic, lists the topics. Topics: `overview`, `new-site`, `write` (subtopic `components`), `configure` (`navigation`, `settings`, `customization`), `api-docs` (`sdk`), `publish` (`domain`, `repo`, `analytics`, `assistant`), `access` (`team`), `automate`, `migrate`, `troubleshoot`. Each topic downloads from the live Mintlify documentation, so it needs network access and can be newer than this skill. An unknown topic exits with an error. If the installed CLI doesn't recognize the command, run `mint update` or `npx mint@latest instructions`. Example: `mint instructions publish domain`.
+- `mint instructions [topic] [subtopic]`: Print instructions about how to use Mintlify for agents as Markdown. Without a topic, lists the topics. Topics: `overview`, `new-site`, `write` (subtopic `components`), `configure` (`navigation`, `settings`, `customization`), `api-docs` (`sdk`), `publish` (`domain`, `repo`, `analytics`, `assistant`), `access` (`team`), `automate`, `migrate`, `troubleshoot`, `upgrade`. Each topic downloads from the live Mintlify documentation, so it needs network access and can be newer than this skill. An unknown topic exits with an error. If the installed CLI doesn't recognize the command, run `mint update` or `npx mint@latest instructions`. Example: `mint instructions publish domain`.
 
 ## Project setup
 
@@ -120,6 +139,10 @@ Query documentation analytics from the terminal. Requires `mint login` and a Pro
 - `mint claim`: Claim a site created with `mint deploy`. An unclaimed site expires 24 hours after `mint deploy` creates it (see the `Expires` line in its output), and Mintlify deletes it. Run `mint claim` to get a claim link and show it to the user. Don't ask for their email; they sign in with any account and click Confirm, and there is no code to relay. Pass `--email <email>` only to prefill the sign-in when you already know their Mintlify account email. `--code` only finishes claims from older claim links that showed a code. Run it from the original `mint deploy` directory, or pass `--directory`. The CLI uses its saved credentials from the system keyring, or from `~/.config/mintlify/agent-credentials.json` when the keyring is unavailable; never read or print these secrets. If the claim page shows an error, run `mint claim` again for a new link. To check whether the user confirmed, rerun `mint deploy` from the same directory: once the site is claimed, it prints `This site has been claimed. Manage it in the Mintlify dashboard.` and no write token. Rerunning `mint claim` prints a new link and doesn't report the claim status.
 - `mint new [directory]` — Scaffold a new Mintlify docs site. `--name` and `--theme` set initial config. `--template` selects a pre-defined template. `--force` overwrites a directory that isn't empty. Without an interactive terminal, pass `--name` and either `--theme` or `--template` (plus `--force` for a directory that isn't empty), or the command creates nothing.
 - `mint migrate`: Print instructions for migrating an existing docs site into a Mintlify project in the current directory: a workflow overview plus the lists of topics and source platforms. `--from <platform>` adds that platform's guide to the overview. `--topic <name>` prints one topic only. `--agent` (`claude`, `codex`, `cursor`, or `gemini`; `--claude` is an alias for `--agent claude`) launches that agent's CLI with a prompt to run `mint migrate` and follow it; the agent's CLI must be installed, otherwise the command fails and prints the install command.
+
+## Theme upgrade
+
+- `mint upgrade`: Move a site to theme version 2. It applies the component check fixes that have one safe answer, sets `version` in `docs.json` (it never changes `theme`), then prints what to fix by hand, with file and line, and each place custom CSS and JS use a version 1 hook, with the version 2 hook when there is a direct one. Run it in the folder that contains `docs.json`; the folder must be in a Git repository with no uncommitted changes, and the command stops before any edit otherwise. On a site already on version 2, it only reports, so don't set `version` by hand before running it. `--agent <claude|codex|cursor|gemini>` starts another coding agent to fix the remaining items; don't run it yourself, work through the report instead. Run `mint instructions upgrade` for the current agent guide.
 
 ## Maintenance
 
