@@ -1,6 +1,6 @@
 # Selectors and component state
 
-Theme version 1 and theme version 2 render different markup. Check `themeVersion` in `docs.json` (version 2 needs `"themeVersion": 2` and the `mint`, `maple`, `luma`, `linden`, `almond`, or `sequoia` theme), then use only that version's section. The [public custom CSS docs](https://mintlify.com/docs/customize/custom-scripts.md) list the hooks for both versions. All hooks exist only when their owning element renders.
+Theme version 1 and theme version 2 render different markup. Check `version` in `docs.json` (version 2 needs `"version": 2` and the `mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, or `aspen` theme), then use only that version's section. The [public custom CSS docs](https://mintlify.com/docs/customize/custom-scripts.md) list the hooks for both versions. All hooks exist only when their owning element renders.
 
 ## Syntax
 
