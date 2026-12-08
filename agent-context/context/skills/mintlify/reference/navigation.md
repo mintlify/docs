@@ -266,6 +266,7 @@ Global element properties:
         "version": "2.0.0",
         "default": true,
         "tag": "Latest",
+        "basePath": "v2",
         "groups": [
           { "group": "Getting started", "pages": ["v2/overview", "v2/quickstart"] }
         ]
@@ -273,6 +274,7 @@ Global element properties:
       {
         "version": "1.0.0",
         "tag": "Deprecated",
+        "basePath": "v1",
         "groups": [
           { "group": "Getting started", "pages": ["v1/overview", "v1/quickstart"] }
         ]
@@ -286,6 +288,7 @@ Version properties:
 - `version` (required): Version label shown in the selector.
 - `default`: Set `true` to make this the default version (otherwise the first entry is the default).
 - `tag`: Badge label displayed in the version selector dropdown (e.g., `"Latest"`, `"Recommended"`, `"Beta"`).
+- `basePath`: Folder holding the version's pages (e.g., `"v1"`); set it on the default version too. On older-version pages, links to default-version pages open that version's copy when one exists. Unique per `versions` array; not allowed in `global.versions`.
 - `hidden`: Set `true` to remove this version from the selector and exclude every page beneath it from site search, sitemaps, search engine indexing, and AI context. `navigation.tabs`, `navigation.anchors`, `navigation.dropdowns`, `navigation.languages`, and `navigation.products` accept the same `hidden` flag with the same effect. Versions do not support `searchable: true`; to keep hidden versions discoverable, set `seo.indexing: "all"` in `docs.json`.
 
 ## Languages
