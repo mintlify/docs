@@ -4,7 +4,7 @@ Full syntax and props for all Mintlify components.
 
 ## Theme versions
 
-Check `theme` and `themeVersion` in `docs.json` first. A site with `"themeVersion": 2` and the `mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, or `aspen` theme renders theme version 2; every other site renders version 1. Props marked **(version 2)** below only take effect on version 2, and version 1 ignores them. Props and components marked **(version 1)** are ignored or don't render on version 2.
+Check `theme` and `version` in `docs.json` first. A site with `"version": 2` and the `mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, or `aspen` theme renders theme version 2; every other site renders version 1. Props marked **(version 2)** below only take effect on version 2, and version 1 ignores them. Props and components marked **(version 1)** are ignored or don't render on version 2.
 
 On version 2, these components render only their content, or nothing: `<Tip>`, `<CardGroup>`, `<Tile>`, `<View>`, `<GitHub>`, `<SnippetGroup>`, `<Param>`, `<ApiPlayground>`, and `<Popup>`. The replacements are in SKILL.md under Theme versions. When you don't know the version, use components that render on both, such as `<Columns>`, `<Check>`, `<Note>`, and `<Tabs>`. On a version 2 site, `mint validate` reports components, props, and values that version 2 doesn't support, and `mint validate --fix` applies the safe replacements.
 
