@@ -64,7 +64,7 @@ Theme version 2 component checks run only on sites with `"themeVersion": 2` on a
 | `pending-component` | Components that render only their content, without their own styling. |
 | `removed-prop` | Props a component doesn't read. `--fix` removes them. |
 | `unknown-prop` | Props a component doesn't take. |
-| `invalid-value` | Values outside the allowed set, including version 1 values. `--fix` replaces a value with one replacement, such as `color="gray"` with `color="grey"`. |
+| `invalid-value` | Values outside the allowed set, including version 1 values. `--fix` replaces a value with one replacement, such as `color="purple"` with `color="violet"`. |
 | `missing-prop` | A missing prop a component needs to render. |
 | `component-placement` | A part outside its parent, such as `<Step>` outside `<Steps>`. |
 | `dropped-child` | A child its parent doesn't render. |

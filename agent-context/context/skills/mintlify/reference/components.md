@@ -399,7 +399,7 @@ On version 2, links to other sites end with an external-link arrow and open in a
 
 Inline labels and status indicators.
 
-`color` and `size` values differ by theme version. A version 1 value on a version 2 site renders the default grey badge.
+`color` and `size` values differ by theme version. A version 1 value on a version 2 site renders the default gray badge.
 
 Version 2:
 
@@ -409,7 +409,7 @@ Version 2:
 </Badge>
 ```
 
-- `color` (string, default: "grey"): `grey`, `violet`, `sky`, `teal`, `plum`, `crimson`, or the alert colors `info`, `success`, `warning`, `destructive`, which bring their own icon.
+- `color` (string, default: "gray"): `gray`, `violet`, `sky`, `teal`, `plum`, `crimson`, or the alert colors `info`, `success`, `warning`, `destructive`, which bring their own icon.
 - `type` (string): `default` (neutral background, tinted icon; default for the first six colors) or `color` (tinted background and text; default for alert colors).
 - `size` (string, default: "inline"): `inline` or `base`.
 - `icon` (string): Icon name. `iconType` sets the Font Awesome style.
@@ -429,7 +429,7 @@ Version 1:
 - `stroke` (boolean): Outline style instead of filled.
 - `disabled` (boolean): Reduced opacity.
 
-When upgrading: `gray` → `grey`, `blue` → `sky` or `info`, `green` → `teal` or `success`, `orange` and `yellow` → `warning`, `red` → `crimson` or `destructive`, `purple` → `violet`, `white-destructive` and `surface-destructive` → `destructive`; `xs`, `sm`, `md` → `inline`, `lg` → `base`. Remove `shape`, `stroke`, and `disabled`.
+When upgrading: `blue` → `sky` or `info`, `green` → `teal` or `success`, `orange` and `yellow` → `warning`, `red` → `crimson` or `destructive`, `purple` → `violet`, `white-destructive` and `surface-destructive` → `destructive`; `xs`, `sm`, `md` → `inline`, `lg` → `base`. Remove `shape`, `stroke`, and `disabled`.
 
 ## List (version 2)
 
