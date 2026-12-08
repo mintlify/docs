@@ -4,7 +4,7 @@ Read the project's `docs.json` and existing CSS, JS, and snippets before editing
 
 ## Check the theme version first
 
-`"themeVersion": 2` with the `mint`, `maple`, `luma`, `linden`, `almond`, or `sequoia` theme renders theme version 2; every other site renders version 1. The two versions render different markup, so no element selector works on both:
+`"themeVersion": 2` with the `mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, or `aspen` theme renders theme version 2; every other site renders version 1. The two versions render different markup, so no element selector works on both:
 
 - **Version 2:** layout regions have `[data-layout-item="..."]` and components have `[data-component-item="..."]`. Version 1 IDs (`#sidebar`, `#content-area`, `#navbar`), classes (`.card`, `.callout`, `.code-block`), `data-component-part`, and `data-search-item` don't exist.
 - **Version 1:** use the IDs, classes, and `data-component-part` hooks in [selectors](selectors.md#theme-version-1).
