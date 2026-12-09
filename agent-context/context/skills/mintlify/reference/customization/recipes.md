@@ -1,6 +1,6 @@
 # Customization recipes
 
-Recipes that use built-in hooks say which theme version they're for. Check `themeVersion` in `docs.json` first.
+Recipes that use built-in hooks say which theme version they're for. Check `version` in `docs.json` first.
 
 ## Highlight files in a project tree
 
