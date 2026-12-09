@@ -591,8 +591,8 @@ that includes installation, usage, and contributing sections.
 ```
 
 Props:
-- `description` (string, required): Card header. Supports Markdown; on version 2, only links, bold, italic, and inline code.
-- `actions` (array, default: ["copy"]): `"copy"`, `"cursor"`. On version 2, `cursor` adds an **Open in** menu with Claude, ChatGPT, and Cursor beside Copy.
+- `description` (string, required): Card header. Supports Markdown; on version 2, only links, bold, italic, and inline code. On version 1, the card shows only `description`, not the prompt text.
+- `actions` (array, default: ["copy"]): `"copy"`, `"cursor"`. On version 2, `cursor` adds an **Open in** menu with Claude, ChatGPT, and Cursor beside Copy. On version 1, it adds an **Open in Cursor** button.
 - `icon` (string, version 1): Icon name.
 
 ## Color
