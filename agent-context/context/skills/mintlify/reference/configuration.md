@@ -143,7 +143,7 @@ One of: `mint`, `maple`, `palm`, `willow`, `linden`, `almond`, `aspen`, `sequoia
 
 ### Theme version
 
-`version` (number, `1` or `2`) sits next to `theme`. Version 2 exists for `mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, `aspen`, and `willow`; `palm` only has version 1. If `version` is unset, the site renders version 1. New sites get version 2. `themeVersion` is a deprecated alias; if both are set, `version` wins. On any site, `mint validate` and `mint dev` warn when `version` is a version the theme doesn't have, and the site renders version 1.
+`version` (number, `1` or `2`) sits next to `theme`. Every theme has version 2. If `version` is unset, the site renders version 1. New sites get version 2. `themeVersion` is a deprecated alias; if both are set, `version` wins. On any site, `mint validate` and `mint dev` warn when `version` is a version the theme doesn't have, and the site renders version 1.
 
 ```json
 {
