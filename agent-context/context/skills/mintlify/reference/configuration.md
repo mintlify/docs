@@ -143,7 +143,7 @@ One of: `mint`, `maple`, `palm`, `willow`, `linden`, `almond`, `aspen`, `sequoia
 
 ### Theme version
 
-`version` (number, `1` or `2`) sits next to `theme`. Version 2 exists for `mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, `aspen`, and `willow`; `palm` only has version 1. If `version` is unset, the site renders version 1. New sites get version 2. `themeVersion` is a deprecated alias; if both are set, `version` wins. On any site, `mint validate` and `mint dev` warn when `version` is a version the theme doesn't have, and the site renders version 1.
+`version` (number, `1` or `2`) sits next to `theme`. Every theme has version 2. If `version` is unset, the site renders version 1. New sites get version 2. `themeVersion` is a deprecated alias; if both are set, `version` wins. On any site, `mint validate` and `mint dev` warn when `version` is a version the theme doesn't have, and the site renders version 1.
 
 ```json
 {
@@ -479,7 +479,7 @@ Under `seo`, `trailingSlash: true` emits trailing-slash URLs in canonicals, the 
 ```
 
 - `options` (required): First item is the default action. Built-in values: `"assistant"`, `"copy"`, `"view"`, `"download-pdf"`, `"download-spec"`, `"chatgpt"`, `"claude"`, `"perplexity"`, `"grok"`, `"aistudio"`, `"devin"`, `"windsurf"` (labeled "Open in Devin Desktop"), `"mcp"`, `"add-mcp"`, `"cursor"`, `"vscode"`, `"devin-mcp"`. Custom objects accepted with `title`, `description`, `icon`, and `href` fields.
-- `display`: Where to show the menu. `"header"` (default) or `"toc"`.
+- `display`: Where to show the menu. `"header"` or `"toc"`. Defaults to `"toc"` on Willow with `"version": 2`, otherwise `"header"`.
 
 ## Thumbnails
 
