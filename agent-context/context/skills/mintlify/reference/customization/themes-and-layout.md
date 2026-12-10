@@ -4,11 +4,11 @@ Themes: **mint, maple, palm, willow, linden, almond, aspen, luma, sequoia**.
 
 ## Theme versions
 
-`mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, `aspen`, and `willow` have a version 2, set with `"version": 2` in `docs.json`. Without it, they render version 1. `palm` only has version 1. Check the version before writing CSS or JS: the two versions share almost no hooks. See [selectors](selectors.md).
+Every theme has a version 2, set with `"version": 2` in `docs.json`. Without it, the site renders version 1. Check the version before writing CSS or JS: the two versions share almost no hooks. See [selectors](selectors.md).
 
 ## Theme version 2 layout
 
-All four version 2 themes share one layout and one set of `data-layout-item` and `data-component-item` hooks, so the version 1 per-theme table below doesn't apply.
+Every version 2 theme uses the same set of `data-layout-item` and `data-component-item` hooks, so the version 1 per-theme table below doesn't apply.
 
 - A sticky 48px banner and 56px navbar sit over a 270px sidebar, a 720px column, and a 270px table of contents, held to 1920px and centered. Search and Ask AI sit centered in the navbar; the light and dark toggle is at the end of the navbar in Mint and Maple and in the ⋯ menu in Luma.
 - Breakpoints: below 1324px the table of contents hides and a `<Panel>` or API examples flow after the content; below 752px the column is fluid with 16px sides. In mint, aspen, luma, sequoia, and willow, below 1022px the navbar shows icon-only assistant, search, and menu buttons, and navigation, navbar links, language, and theme move into one menu: a drawer (`mobile-nav`) from 752px to 1022px, and a full-screen menu (`phone-nav`) below 752px. Test just below and at each one.
