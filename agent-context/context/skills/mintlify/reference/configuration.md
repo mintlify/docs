@@ -479,7 +479,7 @@ Under `seo`, `trailingSlash: true` emits trailing-slash URLs in canonicals, the 
 ```
 
 - `options` (required): First item is the default action. Built-in values: `"assistant"`, `"copy"`, `"view"`, `"download-pdf"`, `"download-spec"`, `"chatgpt"`, `"claude"`, `"perplexity"`, `"grok"`, `"aistudio"`, `"devin"`, `"windsurf"` (labeled "Open in Devin Desktop"), `"mcp"`, `"add-mcp"`, `"cursor"`, `"vscode"`, `"devin-mcp"`. Custom objects accepted with `title`, `description`, `icon`, and `href` fields.
-- `display`: Where to show the menu. `"header"` (default) or `"toc"`.
+- `display`: Where to show the menu. `"header"` or `"toc"`. Defaults to `"toc"` on Willow with `"version": 2`, otherwise `"header"`.
 
 ## Thumbnails
 
