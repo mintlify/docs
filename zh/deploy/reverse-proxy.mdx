@@ -52,6 +52,7 @@ import SubpathSetupSteps from "/snippets/zh/subpath-setup-steps.mdx";
 | `/.well-known/vercel/*`           | `<your-subdomain>.mintlify.site/.well-known/vercel/*` | No cache |
 | `/.well-known/skills/*` (可选)        | `<your-subdomain>.mintlify.site/docs/.well-known/skills/*` | No cache |
 | `/.well-known/agent-skills/*` (可选)  | `<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/*` | No cache |
+| `/.well-known/search` (可选)          | `<your-subdomain>.mintlify.site/docs/.well-known/search` | No cache |
 | `/skill.md` (可选)                    | `<your-subdomain>.mintlify.site/docs/skill.md` | No cache |
 | `/llms.txt` (可选)            | `<your-subdomain>.mintlify.site/docs/llms.txt` | No cache |
 | `/llms-full.txt` (可选)       | `<your-subdomain>.mintlify.site/docs/llms-full.txt` | No cache |
@@ -70,7 +71,15 @@ Mintlify 会在你的基础路径下提供这些文件，例如 `<your-subdomain
 
 不要仅将 `/docs/llms.txt` 重写为托管在根路径的 `/llms.txt`。请将 `/docs` 设置为项目基础路径，并转发完整的 `/docs/*` 路由。这样可以让页面链接与生成的 `/docs/_llms/*` 索引链接保持在同一个公开前缀下。
 
-`/.well-known/skills/*`、`/.well-known/agent-skills/*`、`/skill.md`、`/llms.txt` 和 `/llms-full.txt` 路由是可选的。只有当你还希望在域名的根路径下提供这些文件时（例如 `your-domain.com/llms.txt`）才需要包含它们。请注意，每个根路径都会映射到你 Mintlify 子域上基础路径下的文件。
+`/.well-known/skills/*`、`/.well-known/agent-skills/*`、`/.well-known/search`、`/skill.md`、`/llms.txt` 和 `/llms-full.txt` 路由是可选的。只有当你还希望在域名的根路径下提供这些文件时（例如 `your-domain.com/llms.txt`）才需要包含它们。请注意，每个根路径都会映射到你 Mintlify 子域上基础路径下的文件。
+
+<div id="agent-search-endpoint">
+  ### 智能体搜索端点
+</div>
+
+Mintlify 在你的基础路径下的 `/.well-known/search?q=<query>` 提供一个智能体搜索端点。它返回 Markdown 段落，并附带每个结果的来源 URL、页面路径以及 0 到 1 之间的相关性分数。添加 `scoreThreshold=<0-1>` 可只返回分数不低于该值的结果。仅通过语义找到的匹配项分数最高为 0.5。每个页面都会通过 `agent:endpoint`、`agent:method`、`agent:instructions` 和 `agent:documentation` meta 标签公布该端点，Markdown 响应也会在 frontmatter 的 `agent:` 块中重复这些信息。
+
+公布的端点包含你的基础路径，例如 `your-domain.com/docs/.well-known/search?q={query}`，因此 `/docs/*` 路由已经涵盖了它。如果你还希望检查域名根路径的智能体也能找到它，请转发可选的根路由 `/.well-known/search`。在任一路由上都请原样传递查询字符串。
 
 <div id="required-header-configuration">
   ### 必需的请求头配置
@@ -124,6 +133,18 @@ server {
     # Agent-skills discovery paths
     location ^~ /.well-known/agent-skills/ {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/;
+        proxy_set_header Origin <your-subdomain>.mintlify.site;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header User-Agent $http_user_agent;
+
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    # Agent search endpoint (optional)
+    location = /.well-known/search {
+        proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/search;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

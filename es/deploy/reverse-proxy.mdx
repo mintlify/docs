@@ -52,6 +52,7 @@ Redirige mediante proxy estas rutas a tu subdominio de Mintlify:
 | `/.well-known/vercel/*`           | `<your-subdomain>.mintlify.site/.well-known/vercel/*` | Sin caché |
 | `/.well-known/skills/*` (opcional)        | `<your-subdomain>.mintlify.site/docs/.well-known/skills/*` | Sin caché |
 | `/.well-known/agent-skills/*` (opcional)  | `<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/*` | Sin caché |
+| `/.well-known/search` (opcional)          | `<your-subdomain>.mintlify.site/docs/.well-known/search` | Sin caché |
 | `/skill.md` (opcional)                    | `<your-subdomain>.mintlify.site/docs/skill.md` | Sin caché |
 | `/llms.txt` (opcional)            | `<your-subdomain>.mintlify.site/docs/llms.txt` | Sin caché |
 | `/llms-full.txt` (opcional)       | `<your-subdomain>.mintlify.site/docs/llms-full.txt` | Sin caché |
@@ -70,7 +71,15 @@ La ruta `/docs/*` también cubre los índices `llms.txt` generados bajo `/docs/_
 
 No reescribas solo `/docs/llms.txt` hacia un `/llms.txt` alojado en la raíz. Establece `/docs` como la ruta base del proyecto y reenvía la ruta completa `/docs/*`. Esto mantiene los enlaces de las páginas y los enlaces de índice generados bajo `/docs/_llms/*` en el mismo prefijo público.
 
-Las rutas `/.well-known/skills/*`, `/.well-known/agent-skills/*`, `/skill.md`, `/llms.txt` y `/llms-full.txt` son opcionales. Inclúyelas solo si también quieres servir estos archivos en rutas raíz de tu dominio, como `your-domain.com/llms.txt`. Ten en cuenta que cada ruta raíz se mapea al archivo bajo tu ruta base en tu subdominio de Mintlify.
+Las rutas `/.well-known/skills/*`, `/.well-known/agent-skills/*`, `/.well-known/search`, `/skill.md`, `/llms.txt` y `/llms-full.txt` son opcionales. Inclúyelas solo si también quieres servir estos archivos en rutas raíz de tu dominio, como `your-domain.com/llms.txt`. Ten en cuenta que cada ruta raíz se mapea al archivo bajo tu ruta base en tu subdominio de Mintlify.
+
+<div id="agent-search-endpoint">
+  ### Endpoint de búsqueda para agentes
+</div>
+
+Mintlify sirve un endpoint de búsqueda para agentes en `/.well-known/search?q=<query>` bajo tu ruta base. Devuelve pasajes en Markdown con la URL de origen de cada resultado, la ruta de la página y una puntuación de relevancia de 0 a 1. Añade `scoreThreshold=<0-1>` para devolver solo los resultados con esa puntuación o superior. Las coincidencias encontradas solo por significado puntúan como máximo 0.5. Cada página lo anuncia con las etiquetas meta `agent:endpoint`, `agent:method`, `agent:instructions` y `agent:documentation`, y las respuestas en Markdown las repiten en un bloque `agent:` en el frontmatter.
+
+El endpoint anunciado incluye tu ruta base, como `your-domain.com/docs/.well-known/search?q={query}`, por lo que la ruta `/docs/*` ya lo cubre. Reenvía la ruta raíz opcional `/.well-known/search` si también quieres que los agentes que revisan la raíz de tu dominio lo encuentren. Pasa la cadena de consulta sin cambios en cualquiera de las dos rutas.
 
 <div id="required-header-configuration">
   ### Configuración obligatoria de encabezados
@@ -124,6 +133,18 @@ server {
     # Agent-skills discovery paths
     location ^~ /.well-known/agent-skills/ {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/;
+        proxy_set_header Origin <your-subdomain>.mintlify.site;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header User-Agent $http_user_agent;
+
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    # Agent search endpoint (optional)
+    location = /.well-known/search {
+        proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/search;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

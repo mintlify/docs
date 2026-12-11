@@ -98,7 +98,7 @@ Any other key is accepted as custom frontmatter (e.g. `product: "API"`).
 
 ## Page modes
 
-Control page layout with the `mode` frontmatter field. On theme version 2, `wide`, `frame`, and `center` are removed: those pages use the default layout, and `mint validate` warns about them. To keep one of those layouts on version 2, remove `mode` and add the custom CSS from `https://mintlify.com/docs/customize/upgrade-theme.md#removed-page-modes`, which targets the page through `[data-page-href]`.
+Control page layout with the `mode` frontmatter field. On theme version 2, `wide`, `frame`, and `center` are removed: those pages use the default layout, and `mint validate` warns about them. To keep one of those layouts on version 2, remove `mode` and add the custom CSS from `https://mintlify.com/docs/customize/upgrade-theme.md#removed-page-modes`, which targets the page through `html[data-current-path]`.
 
 ```yaml
 # Default: standard layout with sidebar and table of contents

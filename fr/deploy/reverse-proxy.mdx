@@ -52,6 +52,7 @@ Redirigez ces chemins via un proxy vers votre sous-domaine Mintlify :
 | `/.well-known/vercel/*`           | `<your-subdomain>.mintlify.site/.well-known/vercel/*` | No cache |
 | `/.well-known/skills/*` (optional)        | `<your-subdomain>.mintlify.site/docs/.well-known/skills/*` | No cache |
 | `/.well-known/agent-skills/*` (optional)  | `<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/*` | No cache |
+| `/.well-known/search` (optional)          | `<your-subdomain>.mintlify.site/docs/.well-known/search` | No cache |
 | `/skill.md` (optional)                    | `<your-subdomain>.mintlify.site/docs/skill.md` | No cache |
 | `/llms.txt` (optional)            | `<your-subdomain>.mintlify.site/docs/llms.txt` | No cache |
 | `/llms-full.txt` (optional)       | `<your-subdomain>.mintlify.site/docs/llms-full.txt` | No cache |
@@ -70,7 +71,15 @@ La route `/docs/*` couvre également les index `llms.txt` générés sous `/docs
 
 Ne réécrivez pas uniquement `/docs/llms.txt` vers un `/llms.txt` hébergé à la racine. Définissez `/docs` comme chemin de base du projet et transférez la route `/docs/*` complète. Cela maintient les liens de pages et les liens d'index `/docs/_llms/*` générés sur le même préfixe public.
 
-Les routes `/.well-known/skills/*`, `/.well-known/agent-skills/*`, `/skill.md`, `/llms.txt` et `/llms-full.txt` sont facultatives. Ne les incluez que si vous souhaitez également servir ces fichiers à des chemins racine sur votre domaine, comme `your-domain.com/llms.txt`. Notez que chaque chemin racine correspond au fichier situé sous votre chemin de base sur votre sous-domaine Mintlify.
+Les routes `/.well-known/skills/*`, `/.well-known/agent-skills/*`, `/.well-known/search`, `/skill.md`, `/llms.txt` et `/llms-full.txt` sont facultatives. Ne les incluez que si vous souhaitez également servir ces fichiers à des chemins racine sur votre domaine, comme `your-domain.com/llms.txt`. Notez que chaque chemin racine correspond au fichier situé sous votre chemin de base sur votre sous-domaine Mintlify.
+
+<div id="agent-search-endpoint">
+  ### Endpoint de recherche pour agents
+</div>
+
+Mintlify sert un endpoint de recherche pour agents à `/.well-known/search?q=<query>` sous votre chemin de base. Il renvoie des passages Markdown avec l'URL source de chaque résultat, le chemin de la page et un score de pertinence de 0 à 1. Ajoutez `scoreThreshold=<0-1>` pour ne renvoyer que les résultats dont le score est supérieur ou égal à cette valeur. Les correspondances trouvées uniquement par le sens obtiennent un score maximal de 0.5. Chaque page l'annonce avec les balises meta `agent:endpoint`, `agent:method`, `agent:instructions` et `agent:documentation`, et les réponses Markdown les reprennent dans un bloc `agent:` du frontmatter.
+
+L'endpoint annoncé inclut votre chemin de base, comme `your-domain.com/docs/.well-known/search?q={query}`, donc la route `/docs/*` le couvre déjà. Transférez la route racine facultative `/.well-known/search` si vous souhaitez aussi que les agents qui consultent la racine de votre domaine le trouvent. Transmettez la chaîne de requête sans modification sur l'une ou l'autre route.
 
 <div id="required-header-configuration">
   ### Configuration d’en-têtes requise
@@ -124,6 +133,18 @@ server {
     # Agent-skills discovery paths
     location ^~ /.well-known/agent-skills/ {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/;
+        proxy_set_header Origin <your-subdomain>.mintlify.site;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header User-Agent $http_user_agent;
+
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    # Agent search endpoint (optional)
+    location = /.well-known/search {
+        proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/search;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

@@ -35,7 +35,7 @@ Use as `[data-layout-item="<name>"]`.
 | Sidebar | `sidebar`, `dropdown-switcher`, `dropdown-switcher-popup`, `global-anchors`, `sidebar-anchor`, `sidebar-group`, `sidebar-group-trigger`, `sidebar-item` (page row), `sidebar-label`, `sidebar-external-mark`. The anchors list has `data-sidebar-section="anchors"` and the page tree `data-sidebar-section="items"`. |
 | Footers | `page-footer`, `page-feedback`, `feedback-form`, `pagination`, `pagination-previous`, `pagination-next`, `footer`, `footer-column`, `footer-link`, `footer-socials`, `footer-social`, `powered-by` |
 | Search | `search` (the palette), `search-input`, `search-result`, `search-filter`, `search-filter-popup`, `search-page` (the `/search` page) |
-| Assistant | `assistant-sheet`, `assistant`, `assistant-header`, `assistant-conversation`, `assistant-attachment`, `assistant-code-block`, `assistant-composer`, `assistant-input`, `assistant-send`, `assistant-clear`, `assistant-close`, `assistant-disclaimer`, `assistant-contact-form`, `text-selection` (the **Add to assistant** button) |
+| Assistant | `assistant-sheet`, `assistant`, `assistant-header`, `assistant-conversation`, `assistant-attachment`, `assistant-code-block`, `assistant-composer`, `assistant-input`, `assistant-send`, `assistant-clear`, `assistant-close`, `assistant-disclaimer`, `assistant-contact-form`, `assistant-bar` (bar at the bottom of the page), `assistant-bar-input`, `assistant-card` (answer card above the bar), `assistant-open-panel`, `assistant-minimize`, `text-selection` (the **Add to assistant** button) |
 | 404 page | `not-found`, `not-found-suggestions` |
 
 Inside the search palette, parts also have `data-component-item` values: `command-popup`, `command-input`, `command-item`, `command-link-item`, `command-item-text`, `command-item-path`, `command-item-description`, `command-footer`. Matches are `mark` elements. Group-root directories have `[data-component-name="directory"]` with `data-directory-style`.
@@ -76,8 +76,6 @@ html[data-current-path="/quickstart"] [data-layout-item="sidebar"] {
   display: none;
 }
 ```
-
-The public docs also show `body:has([data-page-href="/quickstart"]) ...`.
 
 ## Theme version 1
 
