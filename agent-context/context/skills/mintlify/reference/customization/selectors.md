@@ -77,8 +77,6 @@ html[data-current-path="/quickstart"] [data-layout-item="sidebar"] {
 }
 ```
 
-The public docs also show `body:has([data-page-href="/quickstart"]) ...`.
-
 ## Theme version 1
 
 Use these hooks only on version 1 sites. `html[data-current-path]` also exists on version 2, and some `data-layout-item` names appear in both versions' lists.
