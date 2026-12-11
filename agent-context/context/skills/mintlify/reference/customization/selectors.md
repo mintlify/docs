@@ -1,6 +1,6 @@
 # Selectors and component state
 
-Theme version 1 and theme version 2 render different markup. Check `themeVersion` in `docs.json` (version 2 needs `"themeVersion": 2` and the `mint`, `maple`, `luma`, `linden`, `almond`, or `sequoia` theme), then use only that version's section. The [public custom CSS docs](https://mintlify.com/docs/customize/custom-scripts.md) list the hooks for both versions. All hooks exist only when their owning element renders.
+Theme version 1 and theme version 2 render different markup. Check `version` in `docs.json` (version 2 needs `"version": 2`), then use only that version's section. The [public custom CSS docs](https://mintlify.com/docs/customize/custom-scripts.md) list the hooks for both versions. All hooks exist only when their owning element renders.
 
 ## Syntax
 
@@ -31,11 +31,11 @@ Use as `[data-layout-item="<name>"]`.
 | Right column | `right-rail` (its `data-rail` is `panel`, `examples`, or `toc`), `table-of-contents`, `table-of-contents-item`, `panel` |
 | Navbar | `navbar`, `context-switcher` and `context-switcher-popup` (product and version), `search-entry`, `assistant-entry`, `assistant-search`, `navbar-links`, `navbar-primary` (the primary CTA button itself), `login`, `logout`, `language-menu`, `language-menu-popup`, `more-menu`, `more-menu-popup`, `theme-toggle` |
 | Tabs | `tabs`, `tabs-item` (each tab, also in the phone menu), `tabs-more`, `tabs-item-popup`, `tabs-more-popup` |
-| Small screens | `mobile-nav` (tablet drawer), `phone-nav`, `phone-nav-trigger`, `floating-actions` (phone search, assistant, and menu buttons). `phone-nav` sections have `data-phone-nav-section` `switcher`, `picker`, or `cta`. |
+| Small screens | `mobile-nav` (tablet drawer), `mobile-nav-trigger`, `phone-nav`, `phone-nav-trigger`. Menu sections have `data-phone-nav-section` `switcher`, `picker`, `tabs`, `links`, or `footer`. |
 | Sidebar | `sidebar`, `dropdown-switcher`, `dropdown-switcher-popup`, `global-anchors`, `sidebar-anchor`, `sidebar-group`, `sidebar-group-trigger`, `sidebar-item` (page row), `sidebar-label`, `sidebar-external-mark`. The anchors list has `data-sidebar-section="anchors"` and the page tree `data-sidebar-section="items"`. |
 | Footers | `page-footer`, `page-feedback`, `feedback-form`, `pagination`, `pagination-previous`, `pagination-next`, `footer`, `footer-column`, `footer-link`, `footer-socials`, `footer-social`, `powered-by` |
 | Search | `search` (the palette), `search-input`, `search-result`, `search-filter`, `search-filter-popup`, `search-page` (the `/search` page) |
-| Assistant | `assistant-sheet`, `assistant`, `assistant-header`, `assistant-conversation`, `assistant-attachment`, `assistant-code-block`, `assistant-composer`, `assistant-input`, `assistant-send`, `assistant-clear`, `assistant-close`, `assistant-disclaimer`, `assistant-contact-form`, `text-selection` (the **Add to assistant** button) |
+| Assistant | `assistant-sheet`, `assistant`, `assistant-header`, `assistant-conversation`, `assistant-attachment`, `assistant-code-block`, `assistant-composer`, `assistant-input`, `assistant-send`, `assistant-clear`, `assistant-close`, `assistant-disclaimer`, `assistant-contact-form`, `assistant-bar` (bar at the bottom of the page), `assistant-bar-input`, `assistant-card` (answer card above the bar), `assistant-open-panel`, `assistant-minimize`, `text-selection` (the **Add to assistant** button) |
 | 404 page | `not-found`, `not-found-suggestions` |
 
 Inside the search palette, parts also have `data-component-item` values: `command-popup`, `command-input`, `command-item`, `command-link-item`, `command-item-text`, `command-item-path`, `command-item-description`, `command-footer`. Matches are `mark` elements. Group-root directories have `[data-component-name="directory"]` with `data-directory-style`.
