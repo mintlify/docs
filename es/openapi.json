@@ -515,6 +515,297 @@
           }
         }
       }
+    },
+    "/readers/{projectId}/invite": {
+      "post": {
+        "summary": "Invitar lectores",
+        "description": "Autentícate con una clave de API de administrador.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "El ID de tu proyecto. Puedes copiarlo de la página de [API keys](https://app.mintlify.com/settings/organization/api-keys) de tu dashboard.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "readers"
+                ],
+                "properties": {
+                  "readers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "description": "Los lectores que se invitarán o actualizarán. Hasta 100 por solicitud.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "email"
+                      ],
+                      "properties": {
+                        "email": {
+                          "type": "string",
+                          "format": "email",
+                          "maxLength": 320,
+                          "description": "La dirección de correo electrónico del lector."
+                        },
+                        "groups": {
+                          "type": "array",
+                          "maxItems": 50,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "description": "Los [grupos](/es/deploy/emails-authentication#control-access-with-groups) a los que pertenece el lector, hasta 50. Reemplaza los grupos actuales del lector. Omítelo para conservar los grupos de un lector existente. Los nuevos lectores que invites sin `groups` no pertenecen a ningún grupo."
+                        },
+                        "accessUntil": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "La fecha en que termina el acceso del lector, como una fecha del tipo `2030-12-31` o una fecha y hora ISO 8601 con desfase de zona horaria. Una fecha termina el acceso a las 00:00 UTC de ese día. Debe ser una fecha futura. Pasa `null` para eliminar una fecha de finalización existente. Omítelo para conservar la fecha de finalización actual.",
+                          "example": "2030-12-31"
+                        }
+                      }
+                    }
+                  },
+                  "sendEmails": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Si se envía por correo electrónico un enlace de invitación a cada lector que aún no ha iniciado sesión. Los lectores que ya iniciaron sesión no reciben un correo."
+                  }
+                }
+              },
+              "example": {
+                "readers": [
+                  {
+                    "email": "dana@example.com",
+                    "groups": [
+                      "customers"
+                    ]
+                  },
+                  {
+                    "email": "sam@example.com",
+                    "groups": [
+                      "partners"
+                    ],
+                    "accessUntil": "2030-12-31"
+                  }
+                ],
+                "sendEmails": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lectores invitados o actualizados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "created": {
+                      "type": "integer",
+                      "description": "El número de lectores nuevos añadidos."
+                    },
+                    "updated": {
+                      "type": "integer",
+                      "description": "El número de lectores existentes cuyos grupos o fecha de finalización de acceso cambiaron."
+                    },
+                    "notEmailed": {
+                      "type": "integer",
+                      "description": "El número de lectores que no recibieron un correo de invitación porque el sitio alcanzó su límite de 2,000 correos de invitación por día."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo de solicitud no válido. La respuesta incluye un arreglo `issues` que describe cada campo no válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Los campos que no superaron la validación."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "La clave de API falta o no es válida, o tu plan no incluye acceso a la API."
+          },
+          "403": {
+            "description": "La autenticación por correo electrónico no está disponible en tu plan, tu clave de API no tiene acceso de escritura, o tu solicitud provino de una dirección IP que no está en la lista de permitidos de tu clave de API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El proyecto no existe o no pertenece a tu organización."
+          },
+          "409": {
+            "description": "Tu sitio no usa la autenticación por correo electrónico. Primero establece **Method** en **Emails** en tu [configuración de acceso](https://app.mintlify.com/settings/project/authentication).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Superaste el límite de velocidad de 10 solicitudes cada 10 segundos por organización para los endpoints de lectores."
+          }
+        }
+      }
+    },
+    "/readers/{projectId}/remove": {
+      "post": {
+        "summary": "Eliminar lectores",
+        "description": "Autentícate con una clave de API de administrador.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "El ID de tu proyecto. Puedes copiarlo de la página de [API keys](https://app.mintlify.com/settings/organization/api-keys) de tu dashboard.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "emails"
+                ],
+                "properties": {
+                  "emails": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "format": "email",
+                      "maxLength": 320
+                    },
+                    "description": "Las direcciones de correo electrónico de los lectores que se eliminarán. Hasta 100 por solicitud."
+                  }
+                }
+              },
+              "example": {
+                "emails": [
+                  "dana@example.com",
+                  "sam@example.com"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lectores eliminados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "integer",
+                      "description": "El número de lectores eliminados. Los correos que no pertenecen a un lector, o que pertenecen a un lector que ya eliminaste, no se cuentan."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo de solicitud no válido. La respuesta incluye un arreglo `issues` que describe cada campo no válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Los campos que no superaron la validación."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "La clave de API falta o no es válida, o tu plan no incluye acceso a la API."
+          },
+          "403": {
+            "description": "La autenticación por correo electrónico no está disponible en tu plan, tu clave de API no tiene acceso de escritura, o tu solicitud provino de una dirección IP que no está en la lista de permitidos de tu clave de API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El proyecto no existe o no pertenece a tu organización."
+          },
+          "429": {
+            "description": "Superaste el límite de velocidad de 10 solicitudes cada 10 segundos por organización para los endpoints de lectores."
+          }
+        }
+      }
     }
   },
   "components": {

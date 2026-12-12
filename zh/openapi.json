@@ -515,6 +515,297 @@
           }
         }
       }
+    },
+    "/readers/{projectId}/invite": {
+      "post": {
+        "summary": "邀请读者",
+        "description": "使用管理员 API 密钥进行身份验证。",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "项目 ID。可在控制台的 [API keys](https://app.mintlify.com/settings/organization/api-keys) 页面中复制。",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "readers"
+                ],
+                "properties": {
+                  "readers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "description": "要邀请或更新的读者。每个请求最多 100 个。",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "email"
+                      ],
+                      "properties": {
+                        "email": {
+                          "type": "string",
+                          "format": "email",
+                          "maxLength": 320,
+                          "description": "读者的电子邮件地址。"
+                        },
+                        "groups": {
+                          "type": "array",
+                          "maxItems": 50,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "description": "读者所属的[群组](/zh/deploy/emails-authentication#control-access-with-groups)，最多 50 个。会替换读者当前的群组。省略此字段可保留现有读者的群组。未提供 `groups` 而邀请的新读者不属于任何群组。"
+                        },
+                        "accessUntil": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "读者访问权限的结束日期，可以是 `2030-12-31` 这样的日期，也可以是带时区偏移的 ISO 8601 日期时间。日期会在当天 00:00 UTC 结束访问。必须是将来的时间。传入 `null` 可移除现有的结束日期。省略此字段可保留当前的结束日期。",
+                          "example": "2030-12-31"
+                        }
+                      }
+                    }
+                  },
+                  "sendEmails": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "是否向每位尚未登录的读者发送邀请链接邮件。已经登录过的读者不会收到邮件。"
+                  }
+                }
+              },
+              "example": {
+                "readers": [
+                  {
+                    "email": "dana@example.com",
+                    "groups": [
+                      "customers"
+                    ]
+                  },
+                  {
+                    "email": "sam@example.com",
+                    "groups": [
+                      "partners"
+                    ],
+                    "accessUntil": "2030-12-31"
+                  }
+                ],
+                "sendEmails": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已邀请或更新读者。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "created": {
+                      "type": "integer",
+                      "description": "新增读者的数量。"
+                    },
+                    "updated": {
+                      "type": "integer",
+                      "description": "群组或访问结束日期发生变化的现有读者数量。"
+                    },
+                    "notEmailed": {
+                      "type": "integer",
+                      "description": "由于站点已达到每天 2,000 封邀请邮件的上限而未收到邀请邮件的读者数量。"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体无效。响应中包含一个 `issues` 数组，描述每个无效字段。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "未通过验证的字段。"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API 密钥缺失或无效，或者你的方案不包含 API 访问权限。"
+          },
+          "403": {
+            "description": "你的方案不支持邮箱身份验证、你的 API 密钥没有写入权限，或者你的请求来自不在 API 密钥允许列表中的 IP 地址。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "该项目不存在或不属于你的组织。"
+          },
+          "409": {
+            "description": "你的站点未使用邮箱身份验证。请先在[访问设置](https://app.mintlify.com/settings/project/authentication)中将 **Method** 设置为 **Emails**。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "你已超出读者端点的速率限制：每个组织每 10 秒 10 个请求。"
+          }
+        }
+      }
+    },
+    "/readers/{projectId}/remove": {
+      "post": {
+        "summary": "移除读者",
+        "description": "使用管理员 API 密钥进行身份验证。",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "description": "项目 ID。可在控制台的 [API keys](https://app.mintlify.com/settings/organization/api-keys) 页面中复制。",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "emails"
+                ],
+                "properties": {
+                  "emails": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "format": "email",
+                      "maxLength": 320
+                    },
+                    "description": "要移除的读者的电子邮件地址。每个请求最多 100 个。"
+                  }
+                }
+              },
+              "example": {
+                "emails": [
+                  "dana@example.com",
+                  "sam@example.com"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已移除读者。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "integer",
+                      "description": "已移除的读者数量。不属于任何读者的邮箱，或属于已被移除读者的邮箱，不计入其中。"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体无效。响应中包含一个 `issues` 数组，描述每个无效字段。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "未通过验证的字段。"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API 密钥缺失或无效，或者你的方案不包含 API 访问权限。"
+          },
+          "403": {
+            "description": "你的方案不支持邮箱身份验证、你的 API 密钥没有写入权限，或者你的请求来自不在 API 密钥允许列表中的 IP 地址。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "该项目不存在或不属于你的组织。"
+          },
+          "429": {
+            "description": "你已超出读者端点的速率限制：每个组织每 10 秒 10 个请求。"
+          }
+        }
+      }
     }
   },
   "components": {
