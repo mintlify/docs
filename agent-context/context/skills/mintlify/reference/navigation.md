@@ -196,7 +196,7 @@ Global element properties:
 - `global.anchors`: Each entry requires `anchor` (string) and `href`. Optional: `icon`, `color.light`, `color.dark`, `hidden`.
 - `global.dropdowns`: Each entry requires `dropdown` (string) and `href`. Optional: `icon`, `description`, `color`, `hidden`.
 - `global.languages`: Each entry requires `language` (code string) and `href`. Optional: `default`, `hidden`.
-- `global.versions`: Each entry requires `version` (string) and `href`. Optional: `default`, `tag`, `hidden`.
+- `global.versions`: Each entry requires `version` (string) and `href`. Optional: `icon`, `default`, `tag`, `hidden`.
 - `global.products`: Each entry requires `product` (string) and `href`. Optional: `description`, `icon`, `color`, `hidden`.
 
 `icon` is an icon name or an object such as `{ "name": "server", "style": "solid" }`. Navigation elements have no `iconType` field.
@@ -266,6 +266,7 @@ Global element properties:
         "version": "2.0.0",
         "default": true,
         "tag": "Latest",
+        "icon": "rocket",
         "basePath": "v2",
         "groups": [
           { "group": "Getting started", "pages": ["v2/overview", "v2/quickstart"] }
@@ -288,6 +289,7 @@ Version properties:
 - `version` (required): Version label shown in the selector.
 - `default`: Set `true` to make this the default version (otherwise the first entry is the default).
 - `tag`: Badge label displayed in the version selector dropdown (e.g., `"Latest"`, `"Recommended"`, `"Beta"`).
+- `icon`: Icon shown next to the version name in the version selector. Same format as tab and anchor icons.
 - `basePath`: Folder that holds this version's pages (`""` for the site root). Set it on every version, the default included, so root-relative links to default-version pages open the same relative path in the reader's version, in any product with the same `version` label, when that version's navigation lists it.
 - `hidden`: Set `true` to remove this version from the selector and exclude every page beneath it from site search, sitemaps, search engine indexing, and AI context. `navigation.tabs`, `navigation.anchors`, `navigation.dropdowns`, `navigation.languages`, and `navigation.products` accept the same `hidden` flag with the same effect. Versions do not support `searchable: true`; to keep hidden versions discoverable, set `seo.indexing: "all"` in `docs.json`.
 
