@@ -4,7 +4,7 @@ Themes: **mint, maple, palm, willow, linden, almond, aspen, luma, sequoia**.
 
 ## Theme versions
 
-Every theme has a version 2, set with `"version": 2` in `docs.json`. Without it, the site renders version 1. Check the version before writing CSS or JS: the two versions share almost no hooks. See [selectors](selectors.md).
+Use the top-level `version` in `docs.json`. If it is absent, check the deprecated `themeVersion` key. If neither key is present, the site renders version 1. Check the version before writing CSS or JS because the two versions share almost no hooks. See [selectors](selectors.md).
 
 ## Theme version 2 layout
 

@@ -137,7 +137,9 @@ Read 2-3 similar pages to match the site's voice, structure, and formatting.
 
 ## Theme versions
 
-Every theme has a version 2, set with `"version": 2` next to `theme` in `docs.json` (older sites may use the deprecated `"themeVersion": 2`, which works the same). New sites get version 2. If `version` is unset, the site renders version 1. Version 1 keeps working; upgrading is optional.
+Every theme supports both versions. New sites set `"version": 2` next to `theme` in `docs.json`. Older sites can keep version 1.
+
+Use the top-level `version` in `docs.json`. If it is absent, check the deprecated `themeVersion` key. If neither key is present, the site renders version 1. For example, `"themeVersion": 2` alone selects version 2, but adding `"version": 1` selects version 1.
 
 What differs on version 2:
 
