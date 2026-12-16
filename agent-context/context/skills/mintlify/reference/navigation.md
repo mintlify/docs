@@ -49,7 +49,7 @@ Group properties:
 - `icon`: Icon name.
 - `tag`: Label displayed next to group name.
 - `root`: Page that opens when clicking the group title.
-- `expanded`: Default open state for nested groups (`true`/`false`). Top-level groups are always expanded.
+- `expanded`: Default open state for nested groups (`true`/`false`). Top-level groups are always expanded on theme version 1. On theme version 2, `false` starts a top-level group collapsed unless it contains the current page.
 - `hidden`: `true` removes the group from the sidebar and excludes its pages from site search, sitemaps, search engine indexing, and AI context. Tabs, anchors, dropdowns, products, versions, and languages accept the same flag.
 - `searchable`: With `hidden: true` on a group or tab only, keeps descendant pages in search, sitemaps, indexing, and AI context.
 - `directory`: When the group has a `root` page, render a listing of child pages below the root page content. Values: `"none"` (default), `"accordion"` (collapsible list), `"card"` (horizontal cards). Inherits recursively; descendants can override.
