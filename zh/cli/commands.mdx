@@ -187,7 +187,7 @@ mint status
 从终端为你的项目添加一个[自定义域名](/zh/customize/custom-domain)。需要使用 `mint login` 进行身份验证。
 
 ```bash
-mint add-domain <domain> [--basePath <path>]
+mint add-domain <domain> [--basePath <path>] [--setupMethod <dns|reverse-proxy>]
 ```
 
 | 参数 | 描述 |
@@ -197,26 +197,31 @@ mint add-domain <domain> [--basePath <path>]
 | 选项 | 描述 |
 | --- | --- |
 | `--basePath` | 将文档托管在域名的[子路径](/zh/customize/custom-domain#choose-where-to-host-your-documentation)下，例如 `/docs`。必须以 `/` 开头，并符合 [base path 要求](/zh/customize/custom-domain#base-path-requirements)。 |
+| `--setupMethod` | 对该域名的请求如何到达 Mintlify：`dns`（默认）或 `reverse-proxy`。请参见[选择设置方式](/zh/customize/custom-domain#choose-a-setup-method)。 |
 
 该命令使用通过 `mint config` 配置的子域名。如果未设置，则使用账户中的第一个子域名。
 
-域名注册后，CLI 将等待最长 10 秒以生成 DNS 记录，然后打印需要在你的域名提供商处添加的 `TXT` 和 `CNAME` 记录：
+使用 `--setupMethod reverse-proxy` 时，CLI 不会打印 DNS 记录。要设置代理，请参见[将文档托管在子路径下](/zh/deploy/docs-subpath)中按服务商分类的指南，或参见[反向代理](/zh/deploy/reverse-proxy)了解自定义代理。
+
+使用 `--setupMethod dns` 时，域名注册后，CLI 将等待最长 10 秒以生成 DNS 记录，然后打印需要在你的域名提供商处添加的 DNS 记录。对于 `docs.example.com` 这样的子域名，它会打印 `TXT` 记录和一条 `CNAME` 记录：
 
 ```text
-TXT _acme-challenge → <value>
-TXT _cf-custom-hostname → <value>
-CNAME @ → cname.mintlify.builders
+TXT _acme-challenge.docs → <value>
+TXT _cf-custom-hostname.docs → <value>
+CNAME docs → cname.mintlify.builders
 ```
 
-请先添加 `TXT` 记录，验证记录通过后再添加 `CNAME`。有关完整的 DNS 配置说明、顶级域名要求和 TLS 配置详情，请参见[自定义域名](/zh/customize/custom-domain)。
+对于 `example.com` 这样的顶级域名，它会打印一条 `A` 记录来代替 `CNAME`：`A @ → 162.159.143.13`。
+
+请先添加 `TXT` 记录，验证记录通过后再添加 `CNAME` 或 `A` 记录。有关完整的 DNS 配置说明、顶级域名要求和 TLS 配置详情，请参见[自定义域名](/zh/customize/custom-domain)。
 
 如果命令报错 `Domain is already in use by another deployment in your organization` 或 `Domain is already claimed by another organization`，说明该域名已绑定到另一个 Mintlify 项目。请参见[添加域名时报错 "Domain is already claimed by another organization"](/zh/help-center/domain-already-claimed-by-another-organization) 以释放并重新添加。
 
 <Note>
-  如果命令结束时某些 `TXT` 记录仍在生成中，请稍后前往控制台的 [Custom domain setup](https://app.mintlify.com/settings/project/custom-domain) 页面查看剩余的值。
+  如果命令结束时某些 `TXT` 记录仍在生成中，请稍后前往控制台中 **Site** > [Publishing](https://app.mintlify.com/settings/project/publishing) 页面的 **Domain** 部分查看剩余的值。
 </Note>
 
-传入 `--basePath` 时，CLI 会在注册域名后保存 base path。新路径会在你的下次部署时生效，在此之前你的站点会继续从当前路径提供服务。`CNAME` 会把该域名的所有流量都发送到 Mintlify，因此仅在该域名没有托管其他内容时才添加它。否则，请保留现有 DNS，并为该 base path 设置指向 Mintlify 的反向代理。有关按服务商分类的指南，请参见[将文档托管在子路径下](/zh/deploy/docs-subpath)。
+传入 `--basePath` 时，CLI 会在注册域名后保存 base path。新路径会在你的下次部署时生效，在此之前你的站点会继续从当前路径提供服务。`CNAME` 或 `A` 记录会把该域名的所有流量都发送到 Mintlify，因此仅在该域名没有托管其他内容时才添加它。否则，请传入 `--setupMethod reverse-proxy`，保留现有 DNS，并为该 base path 设置指向 Mintlify 的反向代理。有关按服务商分类的指南，请参见[将文档托管在子路径下](/zh/deploy/docs-subpath)。CLI 无法更改现有域名的设置方式。如果你的项目已有使用 DNS 的域名，请在控制台中[将其切换为反向代理](/zh/customize/custom-domain#choose-a-setup-method)或将其删除。
 
 <div id="example-add-domain">
   ### 示例
@@ -232,6 +237,12 @@ mint add-domain docs.example.com
 
 ```bash
 mint add-domain example.com --basePath /docs
+```
+
+在已运行于你域名上的站点中，于 `/docs` 添加自定义域名，并通过你自己的反向代理进行路由：
+
+```bash
+mint add-domain example.com --basePath /docs --setupMethod reverse-proxy
 ```
 
 ---
@@ -402,7 +413,7 @@ mint agent setup [flags]
 | `--global`, `-g` | 为你的用户账户而不是当前项目设置代理。默认为 `false`。 |
 
 <Note>
-  `mint agent setup` 需要 Node.js 22.20 或更高版本以及 npm。CLI 无法在 Node.js 25 上运行。
+  `mint agent setup` 需要 npm。
 </Note>
 
 在没有交互式终端的情况下，该命令会配置它检测到的代理。如果未检测到任何代理，请传入 `--agent`。
@@ -712,7 +723,7 @@ mint validate --disable all --enable content
 | `pending-component` | 报告只渲染其内容、不带自身样式的组件。 |
 | `removed-prop` | 报告组件不会读取的 props。`--fix` 会删除它们。 |
 | `unknown-prop` | 报告组件不接受的 props。 |
-| `invalid-value` | 报告超出允许范围的 prop 值。`--fix` 会替换只有一个替代值的值，例如将 `color="gray"` 替换为 `color="grey"`。 |
+| `invalid-value` | 报告超出允许范围的 prop 值。`--fix` 会替换只有一个替代值的值，例如将 `color="purple"` 替换为 `color="violet"`。 |
 | `missing-prop` | 报告组件渲染所需但缺失的 prop。 |
 | `component-placement` | 报告位于其父组件之外的组件部分，例如位于 `<Steps>` 之外的 `<Step>`。 |
 | `dropped-child` | 报告父组件不会渲染的子元素。 |

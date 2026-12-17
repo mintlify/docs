@@ -5,40 +5,40 @@ description: "Reads docs analytics (traffic, search, feedback, assistant convers
 when: "mint analytics, feedback, search data, analytics and consent integrations"
 related: false
 ---
-Use this for docs performance questions, data-driven fixes, or adding analytics, chat, or consent tooling to the site. Analytics and feedback require a Pro or Enterprise plan. Contextual and code snippet feedback, user engagements, and savings require Enterprise.
+Use this for docs performance questions, data-driven fixes, or adding analytics, chat, or consent tooling to the site. Analytics and feedback require a Pro or Enterprise plan. Contextual, section, and code snippet feedback, user engagements, and savings require Enterprise.
 
 ## Workflow: read the data
 
-1. Run `mint status` to confirm you are logged in (`mint login` if not).
+1. Run `mint status` to confirm login (`mint login` if not).
 2. Pick the subdomain and range. Shared flags on every subcommand: `--subdomain`, `--from YYYY-MM-DD`, `--to YYYY-MM-DD` (defaults: last 7 days to today), `--format table|plain|json|graph`. Output defaults to `json` in AI or CI environments. Persist defaults with `mint config set subdomain <sub>` (also `dateFrom`, `dateTo`).
 3. Run the subcommand that answers the question:
-   - `mint analytics stats [--page <path>]`: views, visitors, searches, feedback, assistant usage. Human and agent traffic are reported separately.
+   - `mint analytics stats [--page <path>]`: views, visitors, searches, feedback, assistant usage. Human and agent traffic reported separately.
    - `mint analytics search [--query <substring>] [--page <path>]`: queries with hit counts, click-through rate, top clicked page, last searched date.
    - `mint analytics feedback [--type page|code] [--page <path>]`: individual entries by default, `--type page` aggregates by page, `--type code` keeps only code snippet feedback.
    - `mint analytics conversation list [--page <path>]`: recent assistant conversations (timestamp, first query, category). `--page` filters to conversations whose sources reference that page.
-   - `mint analytics conversation view <id>`: full thread for one conversation.
+   - `mint analytics conversation view <id>`: one full thread.
    - `mint analytics conversation buckets list`: conversation clusters by topic, with count and latest question date.
    - `mint analytics conversation buckets view <id> [--limit 1-100] [--cursor <c>]`: threads in one bucket, paginated.
 4. For other flags, run `mint analytics <subcommand> --help`.
 
 ## Workflow: turn data into doc fixes
 
-1. Search gaps: `mint analytics search --format json`. Flag frequent queries with low CTR or no useful top clicked page. Add the missing content, or add the query terms (keywords, headings) to the page that should match.
-2. Negative feedback: `mint analytics feedback --type page --format json`, then `mint analytics feedback --page <path>` for the comments on the worst pages. Fix what the comments describe.
-3. Assistant gaps: `mint analytics conversation buckets list`, then `buckets view <id>` on the largest buckets. Write or expand pages for questions the docs do not answer.
+1. Search gaps: `mint analytics search --format json`. Flag frequent queries with low CTR or no useful top click. Add the missing content, or add the query terms (keywords, headings) to the page that should match.
+2. Negative feedback: `mint analytics feedback --type page --format json`, then `mint analytics feedback --page <path>` for the comments on the worst pages. Fix what they describe.
+3. Assistant gaps: `mint analytics conversation buckets list`, then `buckets view <id>` on the largest buckets. Write or expand pages for unanswered questions.
 4. Edit the pages, then run Verify.
 5. To do this on a schedule, the predefined automations "Fill gaps from assistant conversations" and "Improve docs from user feedback" open PRs automatically. See `mint instructions automate`.
 
 ## Dashboard views (tell the user, you cannot click them)
 
-At https://app.mintlify.com/analytics: Traffic (visitors, views, referrals, popular pages, human vs agent traffic, agent breakdown by provider), Assistant (categories, topics, satisfaction, transcripts), Search (volume, frequent queries, CTR), User engagements (CTA clicks, actions, user flow, search and assistant funnels), Feedback, and Savings (Enterprise only). Filter by time range or by page/path (Assistant and Search are always site-wide). Mintlify keeps analytics data and assistant conversations for 365 days, so **All time** covers at most the last 365 days.
+At https://app.mintlify.com/analytics: Traffic (visitors, views, referrals, popular pages, human vs agent traffic, agent breakdown by provider), Assistant (categories, topics, satisfaction, transcripts), Search (volume, frequent queries, CTR), User engagements (CTA clicks, actions, user flow, search and assistant funnels), Feedback, Savings (Enterprise only), and Dashboard (Enterprise only: team edits, publishes, most edited and viewed pages, members; owners, admins, or custom roles with **Dashboard analytics**). Filter by time range or by page/path (Assistant, Search, and Dashboard are always site-wide). Mintlify keeps analytics data and assistant conversations for 365 days, so **All time** covers at most the last 365 days.
 
-- CSV export: select **Export to CSV**, pick traffic, referrals, assistant conversations, searches, or feedback; Mintlify emails a link. Uses the selected time range. Assistant exports include `resolutionStatus` (`answered`/`unanswered`) and `feedback`.
+- CSV export: select **Export to CSV**, pick traffic, referrals, assistant conversations, searches, or feedback; Mintlify emails a link. Uses the selected time range. Assistant exports include `resolutionStatus` (`answered`/`unanswered`) and `feedback`. Dashboard has its own export.
 - S3 streaming (Enterprise only): org admins configure destinations, categories, and projects at https://app.mintlify.com/settings/organization/streaming. Nothing streams until at least one category and one project are selected.
 
 ## Feedback
 
-- Enable feedback types in the dashboard: **Site** settings (https://app.mintlify.com/settings/project/site), **Feedback** section: thumbs rating, edit suggestions and raise issues (public repos only), contextual feedback (optional email), code snippet feedback.
+- Enable feedback types in the dashboard: **Site** > **Reader features** (https://app.mintlify.com/settings/project/reader-features), **Feedback** section: thumbs rating, edit suggestions and raise issues (public repos only), contextual feedback (optional email), section feedback (needs thumbs, contextual), code snippet feedback.
 - Agent feedback (beta): agents connected to the site's docs MCP server call the `submit_feedback` tool with a page path and a problem description. Each accepted submission records as unhelpful feedback on that page and shows in **Detailed feedback** (filter Type: Agent feedback). Web search and web fetch tools do not reach this tool. The path must match a page or a redirect source, or the call errors.
 - The analytics feedback API endpoint returns agent feedback with `source=agent` (https://www.mintlify.com/docs/api/analytics/feedback).
 - Assistant thumbs ratings are separate (Assistant satisfaction), not page feedback.
@@ -64,7 +64,7 @@ Supported analytics keys under `integrations`: `adobe`, `amplitude`, `clarity`, 
 }
 ```
 
-- PostHog `apiKey` must start with `phc_`. Add `apiHost` only when self-hosting (default proxy `https://ph.mintlify.com`). Session recording is on by default; the docs URL must be in PostHog's authorized domains for recordings.
+- PostHog `apiKey` must start with `phc_`. Add `apiHost` only when self-hosting (default proxy `https://ph.mintlify.com`). Session recording is on by default; the docs URL must be in PostHog's authorized domains for recordings. `cookieless`: `"always"`/`"on_reject"` (PostHog cookieless mode).
 - Segment `cdnUrl` is optional, HTTPS, no query or fragment.
 - GA4 data takes two to three days to appear.
 
