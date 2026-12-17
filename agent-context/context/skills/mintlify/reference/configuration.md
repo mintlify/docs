@@ -568,6 +568,8 @@ The `api` key configures OpenAPI and AsyncAPI sources, the API playground, code 
 }
 ```
 
+PostHog `cookieless` tracks visitors without cookies or browser storage: `"always"` (every visitor) or `"on_reject"` (visitors without cookie consent), e.g. `"posthog": { "apiKey": "phc_xxx", "cookieless": "on_reject" }`. Cookieless mode must also be on in the PostHog project settings.
+
 ## Reusable snippets
 
 Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.js`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.js` snippet with a named export, or generate one from a JSON or YAML source.
