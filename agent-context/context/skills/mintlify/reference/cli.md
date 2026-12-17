@@ -106,7 +106,7 @@ JSON report fields:
 - `mint logout` — Log out of your account.
 - `mint status` — Show current authentication status (CLI version, email, org, subdomain).
 - `mint signup` — Create a new Mintlify account from an interactive terminal. Opens the signup page in the browser, then logs in and prompts for a project like `mint login`. No flags. When an agent runs it, or stdin isn't a TTY, it only prints https://mintlify.com/auth.md and creates no account; agents use `mint deploy` and `mint claim` instead.
-- `mint add-domain <domain> [--basePath <path>]` — Add a custom domain to the current project. Requires `mint login`. Pass `--basePath` to serve the documentation from a subpath such as `/docs`.
+- `mint add-domain <domain> [--basePath <path>] [--setupMethod dns|reverse-proxy]` — Add a custom domain to the current project. Requires `mint login`. Pass `--basePath` to serve the documentation from a subpath such as `/docs`. `--setupMethod` is `dns` (default, prints DNS records) or `reverse-proxy` (no DNS records; use your own proxy).
 
 ## Analytics
 
