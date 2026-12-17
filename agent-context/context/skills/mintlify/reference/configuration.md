@@ -156,15 +156,15 @@ To move an existing site to version 2, run `mint upgrade` instead of setting `ve
 
 | Theme | Character |
 |-------|-----------|
-| `mint` | Classic, time-tested |
+| `mint` | Classic layout: tabs in the top bar, navigation sidebar, table of contents |
 | `maple` | Modern, clean, good for AI/SaaS |
-| `palm` | Sophisticated, fintech-focused |
-| `willow` | Stripped-back, minimal |
-| `linden` | Retro terminal, monospace |
-| `almond` | Card-based, minimalist |
-| `aspen` | Modern, supports complex navigation |
-| `sequoia` | Minimal, elegant, large-scale content |
-| `luma` | Clean, minimal design for polished documentation |
+| `palm` | Full-width layout, navigation and settings in the sidebar, for large product docs |
+| `willow` | Content on a card, serif headings, focused reading |
+| `linden` | Retro terminal, monospace, guide-lined navigation tree |
+| `almond` | Content in a floating card beside the sidebar |
+| `aspen` | Logo, tabs, and sidebar aligned, for complex navigation |
+| `sequoia` | Blueprint grid, square corners, hairline dividers, numbered table of contents |
+| `luma` | Soft, rounded navigation with centered tabs |
 
 ## Colors
 
@@ -404,6 +404,8 @@ An undefined placeholder does not fail the build: it renders as literal text on 
 
 When a request matches more than one redirect, Mintlify uses exact `source` matches first, then partial wildcard matches (such as `/old/article-*`), then other wildcard matches. Within each step, the first matching entry in the array wins, so list specific sources before broader ones. Each source can contain only one wildcard; sources with more than one are skipped. A partial wildcard matches within a single path segment. Sources don't support regular expressions: `*` is the only wildcard character.
 
+Sources can be file paths ending in an extension such as `.js`, `.css`, `.json`, or `.png`: `{ "source": "/images/legacy/:slug*", "destination": "/images/:slug*" }`. If a file exists at the source path, Mintlify serves the file instead of redirecting.
+
 ## Metadata
 
 ```json
@@ -565,6 +567,8 @@ The `api` key configures OpenAPI and AsyncAPI sources, the API playground, code 
   "cookies": { "key": "consent_key", "value": "accepted" }
 }
 ```
+
+PostHog `cookieless` tracks visitors without cookies or browser storage: `"always"` (every visitor) or `"on_reject"` (visitors without cookie consent), e.g. `"posthog": { "apiKey": "phc_xxx", "cookieless": "on_reject" }`. Cookieless mode must also be on in the PostHog project settings.
 
 ## Reusable snippets
 

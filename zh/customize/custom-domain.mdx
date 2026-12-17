@@ -1,7 +1,7 @@
 ---
 title: "自定义域名"
 description: "使用 DNS 记录、自动 TLS 证书以及 Mintlify 托管或代理流量路由，将你的站点托管在自己的域名、子域名或子路径下。"
-keywords: ["自定义域名配置", "DNS 配置", "CNAME 记录", "TLS 证书", "子路径", "托管", "基础路径", "顶级域名", "CNAME flattening", "ALIAS 记录"]
+keywords: ["自定义域名配置", "DNS 配置", "CNAME 记录", "TLS 证书", "子路径", "托管", "基础路径", "顶级域名", "CNAME flattening", "ALIAS 记录", "A 记录"]
 ---
 
 将你的文档托管在自己的域名（例如 `docs.example.com`）上，或托管在你域名的某个子路径下（例如 `example.com/docs`）。
@@ -9,8 +9,8 @@ keywords: ["自定义域名配置", "DNS 配置", "CNAME 记录", "TLS 证书", 
 要在自定义域名上托管你的文档：
 
 1. 在控制台中添加你的域名。
-2. 在你的域名提供商处配置 DNS 设置。
-3. 等待 DNS 传播完成，并自动签发 TLS 证书。
+2. 在你的域名提供商处配置 DNS 设置，或设置你的反向代理。
+3. 如果你使用 DNS 配置，请等待 DNS 传播完成，并自动签发 TLS 证书。
 
 <div id="choose-where-to-host-your-documentation">
   ## 选择托管文档的位置
@@ -18,11 +18,9 @@ keywords: ["自定义域名配置", "DNS 配置", "CNAME 记录", "TLS 证书", 
 
 你可以将文档托管在域名的根路径、子域名或子路径下。
 
-**域名或子域名**：将文档托管在类似 `example.com` 的域名或类似 `docs.example.com` 的子域名上。Mintlify 会处理该域名或子域名的所有流量。若要在不带子域名的域名上托管，你的 DNS 提供商必须支持 CNAME flattening 或 `ALIAS` 记录。请参见 [顶级域名](#apex-domains)。
+**域名或子域名**：将文档托管在类似 `example.com` 的域名或类似 `docs.example.com` 的子域名上。使用 DNS 配置时，不带子域名的域名使用 `A` 记录，而不是 `CNAME` 记录。请参见 [顶级域名](#apex-domains)。
 
-**子路径**：将文档托管在你域名的某个路径下，例如 `example.com/docs`。要使用子路径，请在添加域名时将其放在域名之后。流量到达 Mintlify 的方式取决于你的 DNS：
-- 如果你域名的 DNS 指向 Mintlify，Mintlify 会在你的子路径下提供文档服务。仅在该域名不承载其他内容、且 Mintlify 可以接收该域名上的所有路径时，才将域名指向 Mintlify。
-- 如果你的域名上还运行着其他站点，你的应用或 CDN 会继续接收域名的流量，并只将你的子路径代理到 Mintlify。
+**子路径**：将文档托管在你域名的某个路径下，例如 `example.com/docs`。要使用子路径，请在添加域名时将其放在域名之后。
 
 <Note>
   已启用[身份验证](/zh/deploy/authentication-setup)的文档不支持子路径托管。
@@ -34,15 +32,26 @@ keywords: ["自定义域名配置", "DNS 配置", "CNAME 记录", "TLS 证书", 
 
 1. 在控制台中前往 **Site** > [Publishing](https://app.mintlify.com/settings/project/publishing) 页面。
 2. 输入你的域名。例如 `docs.example.com` 或 `example.com`。若要在子路径下托管，请在域名后加上基础路径，例如 `example.com/docs`。
-3. 选择 **Add domain**。
-
-如果你的域名流量指向 Mintlify，控制台将显示需要在你的域名提供商处添加的 DNS 记录。
-
-如果你只是将子路径代理到 Mintlify，控制台会改为显示反向代理的设置指南。请按照适用于你提供商的指南操作，并参阅 [在子路径下托管文档](/zh/deploy/docs-subpath) 获取更多信息。
+3. 点击 **Save**。
 
 <Note>
-  你也可以从终端使用 [`mint add-domain <domain>`](/zh/cli/commands#mint-add-domain) 添加域名。该命令会在你的项目上注册该域名，并打印需要配置的 DNS 记录。
+  你也可以从终端使用 [`mint add-domain <domain>`](/zh/cli/commands#mint-add-domain) 添加域名。
 </Note>
+
+<div id="choose-a-setup-method">
+  ### 选择设置方式
+</div>
+
+添加域名后，**Site** > [Publishing](https://app.mintlify.com/settings/project/publishing) 页面上的 **Setup method** 设置决定对你域名的请求如何到达 Mintlify：
+
+- **DNS configuration**：你域名的 DNS 指向 Mintlify。Mintlify 处理该域名的所有流量并为其签发 TLS 证书。控制台会显示需要在你的域名提供商处添加的 DNS 记录。请参见[配置 DNS](#configure-your-dns)。
+- **Reverse proxy**：你域名上的其他站点或 CDN 接收流量，并将你的文档代理到 Mintlify。选择你的 **Provider**（**Cloudflare**、**AWS** 或 **Vercel**），即可在控制台中查看其设置指南。请参见[在子路径下托管文档](/zh/deploy/docs-subpath)和[反向代理](/zh/deploy/reverse-proxy)。
+
+在控制台中，添加时带有基础路径的域名默认使用 **Reverse proxy**。添加时不带基础路径的域名默认使用 **DNS configuration**。除非你传入 `--setupMethod reverse-proxy`，否则 `mint add-domain` 命令使用 DNS。
+
+要让 Mintlify 在不使用代理的情况下提供你的子路径，请将设置方式改为 **DNS configuration**。仅当你的域名不承载其他内容、且 Mintlify 可以接收该域名上的所有路径时，才对子路径使用 DNS 配置。
+
+在将域名从 **DNS configuration** 切换为 **Reverse proxy** 之前，请先设置好你的代理。切换会移除 Mintlify 为该域名管理的 DNS 配置和 TLS 证书，因此经由其当前 DNS 记录的流量将停止工作。
 
 <div id="base-path-requirements">
   ### 基础路径要求
@@ -71,7 +80,7 @@ keywords: ["自定义域名配置", "DNS 配置", "CNAME 记录", "TLS 证书", 
 1. 在你的域名提供商网站上，前往该域名的 DNS 设置。
 2. 创建控制台中显示的 DNS 记录。
 
-控制台会显示用于验证的 `TXT` 记录以及一条 `CNAME` 记录：
+对于子域名，控制台会显示用于验证的 `TXT` 记录以及一条 `CNAME` 记录：
 
 ```text
 TXT | _acme-challenge.<你的域名> | <控制台中显示的值>
@@ -79,12 +88,12 @@ TXT | _cf-custom-hostname.<你的域名> | <控制台中显示的值>
 CNAME | <你的域名> | cname.mintlify.builders
 ```
 
-`_acme-challenge` 记录用于授权 Let's Encrypt 为你的域名签发 TLS 证书，`_cf-custom-hostname` 记录用于验证你对该域名的控制权。
+`_acme-challenge` 记录用于授权 Let's Encrypt 为你的域名签发 TLS 证书，`_cf-custom-hostname` 记录用于验证你对该域名的控制权。对于顶级域名，控制台会显示一条 `A` 记录来代替 `CNAME` 记录。请参见 [顶级域名](#apex-domains)。
 
 <Warning>
-  请先添加 `TXT` 记录。在两条验证 `TXT` 记录都在控制台中显示为已验证之前，请勿添加或更改 `CNAME`。当 DNS 正确时，每条记录都会显示绿色对勾。控制台会先验证 `TXT` 记录，证书才能完成签发。过早切换 `CNAME` 通常会导致 HTTPS 中断，直到签发完成。
+  请先添加 `TXT` 记录。在两条验证 `TXT` 记录都在控制台中显示为已验证之前，请勿添加或更改 `CNAME` 或 `A` 记录。当 DNS 正确时，每条记录都会显示绿色对勾。控制台会先验证 `TXT` 记录，证书才能完成签发。过早将域名指向 Mintlify 通常会导致 HTTPS 中断，直到签发完成。
 
-  如果你在迁移现有域名并希望零停机切换，请先发布验证 `TXT` 记录，等到它们显示为已验证且 TLS 完成预签发后，再将 `CNAME` 指向 Mintlify。
+  如果你在迁移现有域名并希望零停机切换，请先发布验证 `TXT` 记录，等到它们显示为已验证且 TLS 完成预签发后，再将域名指向 Mintlify。
 
   此预验证流程不适用于通过 Cloudflare 代理的域名。请参见 [通过 Cloudflare 代理的域名](#cloudflare-proxied-domains)。
 </Warning>
@@ -95,9 +104,17 @@ CNAME | <你的域名> | cname.mintlify.builders
   ### 顶级域名
 </div>
 
-如果你将文档托管在没有子域名的顶级域名（如 `example.com`）上，你的 DNS 提供商必须支持 CNAME flattening，或类似 `ALIAS` 或 `ANAME` 的虚拟记录类型。标准 DNS 不允许在域名的顶级设置 `CNAME` 记录，因此不支持这些功能的提供商无法创建控制台中显示的记录。
+标准 DNS 不允许在域名的顶级（如不带子域名的 `example.com`）设置 `CNAME` 记录。对于顶级域名，控制台会显示一条 `A` 记录，而不是 `CNAME` 记录：
 
-支持顶级 `CNAME` 记录的提供商包括 Cloudflare（CNAME flattening）、Amazon Route 53（alias 记录）、DNSimple（`ALIAS` 记录）和 Porkbun（`ALIAS` 记录）。如果你的提供商都不支持这些功能，请改为将文档托管在类似 `docs.example.com` 的子域名下。
+```text
+A | @ | 162.159.143.13
+```
+
+请删除顶级域名上所有指向其他地址的现有 `AAAA` 记录，以免使用 IPv6 的访问者访问到你的旧主机。
+
+如果你的 DNS 提供商支持 CNAME flattening，或类似 `ALIAS` 或 `ANAME` 的虚拟记录类型，你也可以将顶级域名指向 `cname.mintlify.builders`。请在扁平化的 `CNAME` 记录和 `A` 记录中二选一，不要同时使用。
+
+如果控制台为你的顶级域名显示的是 `CNAME` 记录，你的 DNS 提供商必须支持 CNAME flattening 或 `ALIAS` 记录。支持这些功能的提供商包括 Cloudflare（CNAME flattening）、Amazon Route 53（alias 记录）、DNSimple（`ALIAS` 记录）和 Porkbun（`ALIAS` 记录）。如果你的提供商两者都不支持，请将文档托管在类似 `docs.example.com` 的子域名下。
 
 <div id="dns-propagation">
   ### DNS 传播
