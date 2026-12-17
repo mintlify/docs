@@ -34,7 +34,7 @@ Custom callout with icon and color:
 </Callout>
 ```
 
-Don't write `<Tip>`: on version 2 it renders only its content, without the callout. Use `<Check>` or `<Note>`. On version 2, callouts ignore `color`, typed callouts (`Note`, `Info`, `Check`, `Warning`, `Danger`) show their type name as a visible title, and a `<Callout>` with an `icon` renders its body in the title.
+Don't write `<Tip>`: on version 2 it renders only its content, without the callout. Use `<Check>` or `<Note>`. On version 2, callouts ignore `color`, and all callouts accept a plain text `title`: `<Warning title="Back up your files">...</Warning>`. Without a `title`, typed callouts (`Note`, `Info`, `Check`, `Warning`, `Danger`) show their type name as a visible title, and a `<Callout>` with an `icon` renders its body in the title.
 
 ## Banner
 
