@@ -187,7 +187,7 @@ mint status
 Ajoutez un [domaine personnalisé](/fr/customize/custom-domain) à votre projet depuis le terminal. Nécessite une authentification avec `mint login`.
 
 ```bash
-mint add-domain <domain> [--basePath <path>]
+mint add-domain <domain> [--basePath <path>] [--setupMethod <dns|reverse-proxy>]
 ```
 
 | Argument | Description |
@@ -197,18 +197,23 @@ mint add-domain <domain> [--basePath <path>]
 | Option | Description |
 | --- | --- |
 | `--basePath` | Sert votre documentation sur un [sous-chemin](/fr/customize/custom-domain#choose-where-to-host-your-documentation) du domaine, par exemple `/docs`. Doit commencer par `/` et respecter les [exigences du base path](/fr/customize/custom-domain#base-path-requirements). |
+| `--setupMethod` | Comment les requêtes vers le domaine atteignent Mintlify : `dns` (par défaut) ou `reverse-proxy`. Consultez [Choisir une méthode de configuration](/fr/customize/custom-domain#choose-a-setup-method). |
 
 La commande utilise le sous-domaine configuré via `mint config`. Si aucun n'est défini, elle utilise le premier sous-domaine de votre compte.
 
-Une fois le domaine enregistré, la CLI attend jusqu'à 10 secondes que les enregistrements DNS soient générés, puis affiche les enregistrements `TXT` et `CNAME` à ajouter chez votre fournisseur de domaine :
+Avec `--setupMethod reverse-proxy`, la CLI n'affiche aucun enregistrement DNS. Pour configurer votre proxy, consultez [Héberger la documentation sur un sous-chemin](/fr/deploy/docs-subpath) pour des guides par fournisseur ou [Reverse proxy](/fr/deploy/reverse-proxy) pour un proxy personnalisé.
+
+Avec `--setupMethod dns`, une fois le domaine enregistré, la CLI attend jusqu'à 10 secondes que les enregistrements DNS soient générés, puis affiche les enregistrements DNS à ajouter chez votre fournisseur de domaine. Pour un sous-domaine comme `docs.example.com`, elle affiche des enregistrements `TXT` et un enregistrement `CNAME` :
 
 ```text
-TXT _acme-challenge → <value>
-TXT _cf-custom-hostname → <value>
-CNAME @ → cname.mintlify.builders
+TXT _acme-challenge.docs → <value>
+TXT _cf-custom-hostname.docs → <value>
+CNAME docs → cname.mintlify.builders
 ```
 
-Ajoutez d'abord les enregistrements `TXT`, puis ajoutez le `CNAME` une fois les enregistrements de vérification validés. Consultez [Domaine personnalisé](/fr/customize/custom-domain) pour les instructions complètes de configuration DNS, les exigences pour les domaines apex et les détails sur le provisionnement TLS.
+Pour un domaine apex comme `example.com`, elle affiche un enregistrement `A` à la place du `CNAME` : `A @ → 162.159.143.13`.
+
+Ajoutez d'abord les enregistrements `TXT`, puis ajoutez l'enregistrement `CNAME` ou `A` une fois les enregistrements de vérification validés. Consultez [Domaine personnalisé](/fr/customize/custom-domain) pour les instructions complètes de configuration DNS, les exigences pour les domaines apex et les détails sur le provisionnement TLS.
 
 Si la commande échoue avec `Domain is already in use by another deployment in your organization` ou `Domain is already claimed by another organization`, le domaine est lié à un autre projet Mintlify. Consultez [L'ajout d'un domaine échoue avec "Domain is already claimed by another organization"](/fr/help-center/domain-already-claimed-by-another-organization) pour le libérer et le rajouter.
 
@@ -216,7 +221,7 @@ Si la commande échoue avec `Domain is already in use by another deployment in y
   Si certains enregistrements `TXT` sont encore en cours de génération à la fin de la commande, consultez la section **Domain** de la page **Site** > [Publishing](https://app.mintlify.com/settings/project/publishing) dans votre Dashboard pour récupérer les valeurs restantes.
 </Note>
 
-Lorsque vous passez `--basePath`, la CLI enregistre le base path après avoir enregistré le domaine. Le nouveau chemin s'applique lors de votre prochain déploiement, et votre site continue d'être servi depuis le chemin actuel jusque-là. Le `CNAME` envoie tout le trafic du domaine vers Mintlify, donc ne l'ajoutez que si le domaine n'héberge rien d'autre. Sinon, conservez votre DNS actuel et configurez un reverse proxy vers Mintlify pour le base path. Consultez [Héberger la documentation sur un sous-chemin](/fr/deploy/docs-subpath) pour des guides par fournisseur.
+Lorsque vous passez `--basePath`, la CLI enregistre le base path après avoir enregistré le domaine. Le nouveau chemin s'applique lors de votre prochain déploiement, et votre site continue d'être servi depuis le chemin actuel jusque-là. L'enregistrement `CNAME` ou `A` envoie tout le trafic du domaine vers Mintlify, donc ne l'ajoutez que si le domaine n'héberge rien d'autre. Sinon, passez `--setupMethod reverse-proxy`, conservez votre DNS actuel et configurez un reverse proxy vers Mintlify pour le base path. Consultez [Héberger la documentation sur un sous-chemin](/fr/deploy/docs-subpath) pour des guides par fournisseur. La CLI ne peut pas modifier la méthode de configuration d'un domaine existant. Si votre projet possède déjà un domaine qui utilise le DNS, [basculez-le vers un reverse proxy](/fr/customize/custom-domain#choose-a-setup-method) ou supprimez-le dans votre Dashboard.
 
 <div id="example-add-domain">
   ### Exemples
@@ -232,6 +237,12 @@ Ajoutez un domaine personnalisé et servez votre documentation sur `/docs` :
 
 ```bash
 mint add-domain example.com --basePath /docs
+```
+
+Ajoutez un domaine personnalisé sur `/docs` pour un site qui fonctionne déjà sur votre domaine, et acheminez-le via votre propre reverse proxy :
+
+```bash
+mint add-domain example.com --basePath /docs --setupMethod reverse-proxy
 ```
 
 ---
@@ -402,7 +413,7 @@ mint agent setup [flags]
 | `--global`, `-g` | Configurer les agents pour votre compte utilisateur plutôt que pour le projet actuel. La valeur par défaut est `false`. |
 
 <Note>
-  `mint agent setup` nécessite Node.js 22.20 ou une version ultérieure ainsi que npm. La CLI ne fonctionne pas sous Node.js 25.
+  `mint agent setup` nécessite npm.
 </Note>
 
 Sans terminal interactif, la commande configure les agents qu'elle détecte. Si elle n'en détecte aucun, passez `--agent`.
@@ -712,7 +723,7 @@ mint validate --disable all --enable content
 | `pending-component` | Signale les composants qui n'affichent que leur contenu, sans leur propre style. |
 | `removed-prop` | Signale les props que les composants ne lisent pas. `--fix` les supprime. |
 | `unknown-prop` | Signale les props qu'un composant n'accepte pas. |
-| `invalid-value` | Signale les valeurs de props hors de l'ensemble autorisé. `--fix` remplace une valeur qui a un seul remplaçant, comme `color="gray"` par `color="grey"`. |
+| `invalid-value` | Signale les valeurs de props hors de l'ensemble autorisé. `--fix` remplace une valeur qui a un seul remplaçant, comme `color="purple"` par `color="violet"`. |
 | `missing-prop` | Signale une prop manquante dont un composant a besoin pour s'afficher. |
 | `component-placement` | Signale une partie de composant en dehors de son parent, comme `<Step>` en dehors de `<Steps>`. |
 | `dropped-child` | Signale un enfant que son composant parent n'affiche pas. |
