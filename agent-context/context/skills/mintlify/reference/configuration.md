@@ -502,13 +502,13 @@ Under `seo`, `trailingSlash: true` emits trailing-slash URLs in canonicals, the 
 }
 ```
 
-- `preset`: Layout. `"classic"` (logo top left), `"headline"` (title at the top, logo bottom right), or `"minimal"` (centered text above a logo panel). Default: unset, which renders the original layout (not a preset). With a preset, the eyebrow always uses a monospace font.
-- `appearance`: `"light"` or `"dark"`. Default: the site color scheme.
-- `surface`: Background style for preset thumbnails; only applies when `preset` is set. `"brand"` (default) tints the background and glow with the primary color hue, or uses `background.color` if set. `"neutral"` uses the site background color with no glow.
-- `background`: Image path or absolute URL. On preset thumbnails, it replaces the `surface` background and glow.
-- `fonts.family` (required for a single font; omit when you use `fonts.heading` and `fonts.body`): Google Fonts family name, or the name of a self-hosted font. `fonts.source`: URL or path to a self-hosted font file. `fonts.format`: `"woff"`, `"ttf"`, or `"otf"`; required with `source` (`woff2` is not supported). If the font fails to load, thumbnails use the default font.
+- `preset`: Layout. `"classic"` (logo top left), `"headline"` (title at the top, logo bottom right), or `"minimal"` (centered text above a logo panel). Default: unset, which renders the original layout (not a preset). With a preset, the eyebrow always uses a monospace font. On `"version": 2`, the presets are `"ruled"` (default), `"split"`, `"sheet"`, or `"frame"`, and any other value renders `"ruled"`.
+- `appearance`: `"light"` or `"dark"`. Default: the site color scheme; on version 2, `appearance.default` if it is `"light"` or `"dark"`, otherwise light (with a `background` image, light or dark from the primary color).
+- `surface`: Background style for preset thumbnails; only applies when `preset` is set. `"brand"` (default) tints the background and glow with the primary color hue, or uses `background.color` if set. `"neutral"` uses the site background color with no glow. Ignored on version 2.
+- `background`: Image path or absolute URL. On preset thumbnails, it replaces the `surface` background and glow. On version 2, it fills the card and the layout drops its lines, bars, frame, and panels.
+- `fonts.family` (required for a single font; omit when you use `fonts.heading` and `fonts.body`): Google Fonts family name, or the name of a self-hosted font. `fonts.source`: URL or path to a self-hosted font file. `fonts.format`: `"woff"`, `"ttf"`, or `"otf"`; required with `source` (`woff2` is not supported). If the font fails to load, thumbnails use the default font. On version 2, unset `fonts` falls back to the site `fonts`, then the theme's fonts (Almond, Linden, Willow), then Inter.
 - `eyebrow.source`: Navigation level whose name appears above the title: `"group"` (default), `"tab"`, `"dropdown"`, `"anchor"`, `"language"`, `"product"`, `"version"`, `"item"`, or `"none"` to hide it. Falls back to the group name when the page is not inside that level.
-- `eyebrow.style`: `"plain"`, `"bar"`, or `"pill"` on preset thumbnails. Default: `"bar"` for `classic`, `"pill"` for `headline`, `"plain"` for `minimal`.
+- `eyebrow.style`: `"plain"`, `"bar"`, or `"pill"` on preset thumbnails. Default: `"bar"` for `classic`, `"pill"` for `headline`, `"plain"` for `minimal`. Ignored on version 2.
 - `eyebrow.color`: Hex color on preset thumbnails. Default: derived from theme colors.
 
 To override thumbnails for one page, add a `thumbnail` object to the page frontmatter. To override them for a section, add `thumbnail` to a group, tab, anchor, dropdown, product, version, language, or menu item in `docs.json`. An override accepts `preset`, `appearance`, `surface`, `background`, and `eyebrow`. In an override, `eyebrow` is the literal text shown above the title (`""` hides it), and `background: ""` removes an inherited image. Eyebrow `source`, `style`, and `color` are site-wide only. Mintlify resolves each key separately: page frontmatter first, then the nearest navigation section that sets it, then `thumbnails`. Invalid override values are ignored.
@@ -568,9 +568,29 @@ The `api` key configures OpenAPI and AsyncAPI sources, the API playground, code 
 }
 ```
 
+PostHog `cookieless` tracks visitors without cookies or browser storage: `"always"` (every visitor) or `"on_reject"` (visitors without cookie consent), e.g. `"posthog": { "apiKey": "phc_xxx", "cookieless": "on_reject" }`. Cookieless mode must also be on in the PostHog project settings.
+
 ## Reusable snippets
 
-Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.js`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.js` snippet with a named export, or generate one from a JSON or YAML source.
+Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.jsx` snippet with a named export, or generate one from a JSON or YAML source.
+
+### What counts as a snippet
+
+- Any `.mdx`, `.md`, `.jsx`, or `.tsx` file in `/snippets/` is a snippet, even when nothing imports it.
+- A `.jsx` or `.tsx` file is a component snippet wherever it lives.
+- When another file imports a Markdown documentation page, Mintlify publishes that file as a snippet and drops its standalone page. Put shared content in a separate file to keep the page available.
+
+### Import rules
+
+- Import with a path that starts with `/` (from the project root) or with `./` or `../`. Other paths are treated as packages.
+- Render the import as a tag whose name starts with an uppercase letter. A lowercase tag is treated as an HTML element.
+- Use a default import for Markdown snippets. For a JSX snippet, export a named arrow function and import it by name.
+- Pass props as attributes on the tag, and read them as `{name}` in an `.mdx` snippet or as function arguments in a component snippet.
+
+### Placing and reusing snippets
+
+- Put the snippet tag on its own line, between blocks. The web editor shows a snippet as a block, so don't place one in the middle of a sentence. Use a component snippet or a variable for a short phrase.
+- Make a snippet when the same content appears on more than one page and should stay identical. Repeat a short sentence that is likely to differ between pages, and don't wrap one page's content in a snippet.
 
 ### MDX snippets
 
@@ -632,10 +652,10 @@ All fields are optional. `css` lists compiled stylesheets inside installed packa
 
 ### Data snippets
 
-Export structured data from a `.js` snippet and render it with a `.jsx` snippet to keep tables, lists, or cards in sync across pages.
+Export structured data from a `.jsx` snippet and render it with a `.jsx` snippet to keep tables, lists, or cards in sync across pages.
 
-```js
-// snippets/sdk-components.js
+```jsx
+// snippets/sdk-components.jsx
 export const sdkComponents = [
   { name: "CardForm", version: "2.4.0", status: "Stable" },
   { name: "PinReveal", version: "1.9.2", status: "Beta" }
@@ -643,7 +663,7 @@ export const sdkComponents = [
 ```
 
 ```mdx
-import { sdkComponents } from "/snippets/sdk-components.js";
+import { sdkComponents } from "/snippets/sdk-components.jsx";
 import { ComponentsTable } from "/snippets/components-table.jsx";
 
 <ComponentsTable rows={sdkComponents} />

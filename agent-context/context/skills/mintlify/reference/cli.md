@@ -11,6 +11,7 @@ Available on all commands.
 | Flag | Description |
 |------|-------------|
 | `--telemetry`, `-t` | Enable or disable usage telemetry. |
+| `--region` | Region to connect to: `us` (default) or `eu`. Saved for later commands; `MINTLIFY_REGION` sets it for one run. In `eu`, `mint deploy`, `mint claim`, and `mint analytics` are unavailable, telemetry is off, and `mint agent setup` uses the MCP URL `https://mcp.eu.mintlify.com`. |
 | `--help`, `-h` | Display help for the command. |
 | `--version`, `-v` | Display the CLI version. Alias for `mint version`. |
 
@@ -19,7 +20,7 @@ Available on all commands.
 - `mint dev`: Start local preview at localhost:3000. On a theme version 2 site, it runs the theme version 2 component checks (see Validate) while you edit, prints a summary line with the path to a JSON report of current warnings under `~/.mintlify/diagnostics`, and prints new warnings on each save. `--port` sets the port. `--host` exposes the preview on your network so other devices can open it; without it, the preview only accepts connections at `localhost`. `--no-open` skips browser launch. `--groups` mocks user groups (space-separated, e.g. `--groups admin user`). `--signed-in` previews as a signed-in reader with no groups; without `--signed-in` or `--groups`, the preview shows the signed-out view. `--disable-openapi` skips OpenAPI processing. `--disable-prefetch` disables navigation prefetching. `--local-schema` allows locally-hosted OpenAPI files over HTTP. `--classic` previews with the classic Mintlify client instead of the default client. When signed in, `mint dev` in a non-base source of a multi-repo project applies the published site's settings and site-wide custom CSS and JS and serves the repo at its URL path.
   - In a directory with no `docs.json` or `mint.json`, it writes a `docs.json` with `"theme": "mint"` and `"version": 2`, generated from the directory structure: root Markdown and MDX files go in an **Introduction** group, each top-level folder becomes a group (nested folders become subgroups, and leading number prefixes such as `01-` are dropped from group names), `index` and `readme` pages sort first, and paths starting with `.` or `_`, `node_modules`, `snippets`, and `.mintignore` entries are skipped. The site name comes from `name` in a `package.json` in the directory or its parent, otherwise the directory name.
   - The preview generates each page's OG image from local files at `/_mintlify/og/<page-path>.png` (`index.png` for the home page) and regenerates it on every request. Each page's `og:image` meta tag points to that image unless the page sets a custom `og:image`.
-- `mint og [page]` — Render a page's social preview (OG) image to a PNG using the `docs.json` `thumbnails` settings and page or section `thumbnail` overrides. `page` defaults to `index`. `--preset` (`classic`, `headline`, `minimal`), `--surface` (`brand`, `neutral`), and `--appearance` (`light`, `dark`) try settings without editing `docs.json`. `--output <file>` sets the PNG path (default: a temporary file). `--no-open` skips opening the image; it is also skipped when `CI` is set. Warnings (title too long, missing logo, font load failure, low contrast) don't change the exit code. Exits `1` if `docs.json` is invalid or the page doesn't exist.
+- `mint og [page]` — Render a page's social preview (OG) image to a PNG using the `docs.json` `thumbnails` settings and page or section `thumbnail` overrides. `page` defaults to `index`. `--preset` (`classic`, `headline`, `minimal` on theme version 1; `ruled`, `split`, `sheet`, `frame` on version 2), `--surface` (`brand`, `neutral`), and `--appearance` (`light`, `dark`) try settings without editing `docs.json`. `--output <file>` sets the PNG path (default: a temporary file). `--no-open` skips opening the image; it is also skipped when `CI` is set. Warnings (title too long, missing logo, font load failure, low contrast) don't change the exit code. Exits `1` if `docs.json` is invalid or the page doesn't exist.
 - `mint export`: Export a static site zip for air-gapped deployment. `--output <file>` sets the output path (default: `export.zip`). `--groups` includes restricted pages (space-separated). `--disable-openapi` skips OpenAPI processing. `--base-path <path>` serves the export under a subpath such as `/docs` (letters, numbers, hyphens, and underscores, with `/` between segments); without it, the export must be served from the domain root. The export fails if any page path starts with the base path. `--client-version <version>` builds with a specific Mintlify client release (default: the latest release compatible with the CLI). The export includes a local search index, so search works offline and skips pages hidden from search. `--classic` exports with the classic Mintlify client, which uses a different archive layout; the archive's `README.md` lists the hosting rules for each layout.
 
 ## Validate
@@ -64,7 +65,7 @@ Theme version 2 component checks run only on sites with `"version": 2` on a them
 | `pending-component` | Components that render only their content, without their own styling. |
 | `removed-prop` | Props a component doesn't read. `--fix` removes them. |
 | `unknown-prop` | Props a component doesn't take. |
-| `invalid-value` | Values outside the allowed set, including version 1 values. `--fix` replaces a value with one replacement, such as `color="gray"` with `color="grey"`. |
+| `invalid-value` | Values outside the allowed set, including version 1 values. `--fix` replaces a value with one replacement, such as `color="purple"` with `color="violet"`. |
 | `missing-prop` | A missing prop a component needs to render. |
 | `component-placement` | A part outside its parent, such as `<Step>` outside `<Steps>`. |
 | `dropped-child` | A child its parent doesn't render. |
@@ -122,7 +123,7 @@ Query documentation analytics from the terminal. Requires `mint login` and a Pro
 
 ## Configuration
 
-- `mint config set <key> <value>` — Persist a config value. Valid keys: `subdomain`, plus `dateFrom` and `dateTo` (defaults for `mint analytics`).
+- `mint config set <key> <value>` — Persist a config value. Valid keys: `subdomain`, `region` (`us` or `eu`), plus `dateFrom` and `dateTo` (defaults for `mint analytics`).
 - `mint config get <key>` — Read a stored config value.
 - `mint config clear <key>` — Remove a stored config value.
 - `mint config set autoUpdate false` — Turn off automatic updates.
