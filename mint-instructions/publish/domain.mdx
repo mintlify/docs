@@ -10,20 +10,21 @@ Use this to host docs on the user's domain or a subpath of their site, or to fix
 ## Workflow
 
 1. Decide the shape with the user:
-   - Domain or subdomain: Mintlify serves all traffic for that host. Apex (`example.com`) needs a DNS provider with CNAME flattening or `ALIAS`/`ANAME` (Cloudflare, Route 53 alias, DNSimple, Porkbun); otherwise use a subdomain.
-   - Subpath: if the domain hosts nothing else, point DNS at Mintlify; if another site runs on it, keep its DNS and proxy only the subpath.
+   - Domain or subdomain: apex (`example.com`) gets an `A @ → 162.159.143.13` record instead of the CNAME. If the dashboard shows a CNAME for an apex, the DNS provider needs CNAME flattening or `ALIAS`/`ANAME` (Cloudflare, Route 53 alias, DNSimple, Porkbun), otherwise use a subdomain.
+   - Subpath: if the domain hosts nothing else, use **DNS configuration**; if another site runs on it, keep its DNS and use **Reverse proxy** for only the subpath. Set this under **Setup method** in the dashboard (base paths start as **Reverse proxy**). Switching to **Reverse proxy** drops Mintlify's DNS and TLS, so the user sets up the proxy first.
    - Subpath hosting is not supported with authentication enabled.
 2. Confirm the domain with the user, then register it (needs `mint login`; uses the subdomain from `mint config set subdomain <subdomain>`, else the account's first subdomain):
    - `mint add-domain docs.example.com` (bare hostname)
    - `mint add-domain example.com --basePath /docs`
-   Or dashboard: Custom domain setup (https://app.mintlify.com/settings/project/custom-domain), enter the domain with any base path after it (`example.com/docs`), **Add domain**.
+   - `mint add-domain example.com --basePath /docs --setupMethod reverse-proxy` (no DNS records)
+   Or dashboard: **Site** > **Publishing** (https://app.mintlify.com/settings/project/publishing), **Domain** section, enter the domain with any base path after it (`example.com/docs`), **Save**.
 3. DNS route (no proxy). Give the user the printed records:
-   - `TXT _acme-challenge` and `TXT _cf-custom-hostname` first. Add the `CNAME` to `cname.mintlify.builders` only after both TXT records show a green check in the dashboard. Switching early breaks HTTPS until provisioning ends. Records not printed yet: read them in the dashboard.
+   - `TXT _acme-challenge` and `TXT _cf-custom-hostname` first. Add the `CNAME` to `cname.mintlify.builders` (apex: the `A` record; EU hosting: `cname.eu.mintlify.builders`, no `A` record, so an apex needs CNAME flattening or `ALIAS`) only after both TXT records show a green check in the dashboard. Switching early breaks HTTPS until provisioning ends. Records not printed yet: read them in the dashboard.
    - Cloudflare-proxied (orange cloud): TXT cannot verify first. Add TXT, switch the CNAME immediately, expect a brief invalid certificate, or set DNS only (gray cloud) for zero downtime.
    - Cloudflare DNS: SSL/TLS "Full (strict)" and "Always Use HTTPS" off.
    - CAA records must include `0 issue "letsencrypt.org"`. Never redirect or rewrite `/.well-known/acme-challenge`.
    - DNS: 1 to 24 hours (up to 48). TLS follows within hours (up to 24). Stuck TXT: fix records, then **Retry validation** in the dashboard.
-4. Proxy route (subpath on an existing site). Proxy target is always `<subdomain>.mintlify.site`; with a base path the content lives at `<subdomain>.mintlify.site/<base-path>`. Pick the provider below. Only the dashboard or `--basePath` sets the base path, not the repo folder name.
+4. Proxy route (subpath on an existing site). Proxy target is always `<subdomain>.mintlify.site` (EU hosting: `<subdomain>.eu.mintlify.site`); with a base path the content lives at `<subdomain>.mintlify.site/<base-path>`. Pick the provider below. Only the dashboard or `--basePath` sets the base path, not the repo folder name.
 5. Set `seo.metatags.canonical` in `docs.json` to the custom domain.
 6. Base path changes apply on the next deploy.
 
@@ -42,12 +43,12 @@ Use this to host docs on the user's domain or a subpath of their site, or to fix
 ## Rules
 
 - Domain changes hit the live project; confirm first.
-- Only add the Mintlify CNAME with `--basePath` if the domain hosts nothing else.
+- Only add the Mintlify CNAME or `A` record with `--basePath` if the domain hosts nothing else.
 - Do not rewrite only `/docs/llms.txt` to root; forward the full base path route.
 - CSP: the default CSP allows any HTTPS origin; it blocks plain HTTP resources, `blob:`/`data:` scripts, `<object>`/`<embed>`, cross-origin workers. A proxy that overwrites CSP must allow the required domains (`*.mintlify.site`, `*.mintlify.com`, `mintcdn.com`, `*.mintcdn.com`, hCaptcha, two CloudFront hosts and more): copy the policy from the CSP page.
 - Iframes: default `frame-ancestors 'self' https://dashboard.mintlify.com https://app.mintlify.com` blocks other sites. It is not configurable in `docs.json`. Email support@mintlify.com with subdomain, docs domain, every origin (wildcard subdomains allowed) and use case. Own proxy overwriting CSP: set `frame-ancestors` there. Alternative: build an assistant widget on the assistant API (Pro or Enterprise).
 - Default address stays indexed: the default Mintlify address remains reachable and crawlable after adding a domain. Support can make it return 404, only if the CNAME points to `cname.mintlify.builders` (not with a reverse proxy or a CNAME to the default address). While disabled, new domains cannot be added from the dashboard. Also set the canonical and submit `https://<custom-domain>/sitemap.xml` in Search Console.
-- `Domain is already in use by another deployment in your organization` or `Domain is already claimed by another organization`: one project holds a domain at a time. Remove it (trash icon) on the holding project's Custom domain setup page, then re-add. No access to that org: email support with proof of DNS control.
+- `Domain is already in use by another deployment in your organization` or `Domain is already claimed by another organization`: one project holds a domain at a time. Remove it (trash icon) on the holding project's **Site** > **Publishing** page, then re-add. No access to that org: email support with proof of DNS control.
 
 ## Examples
 
@@ -58,11 +59,11 @@ Use this to host docs on the user's domain or a subpath of their site, or to fix
 ## Verify
 
 ```bash
-mint status                                   # subdomain -> https://<subdomain>.mintlify.site
+mint status  # subdomain -> https://<subdomain>.mintlify.site
 dig +short TXT _acme-challenge.docs.example.com
-dig +short CNAME docs.example.com             # expect cname.mintlify.builders
+dig +short CNAME docs.example.com  # expect cname.mintlify.builders
 curl -sS https://docs.example.com | head -c 300
-curl -sS https://example.com/docs/llms.txt | head -5    # proxy setups
+curl -sS https://example.com/docs/llms.txt | head -5  # proxy setups
 ```
 
 Browser console: no CSP violations or `/mintlify-assets/` 403s. Analytics still record views.
