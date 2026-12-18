@@ -4,7 +4,7 @@ Full syntax and props for all Mintlify components.
 
 ## Theme versions
 
-Check `theme` and `version` in `docs.json` first. A site with `"version": 2` and the `mint`, `maple`, `luma`, `linden`, `almond`, `sequoia`, or `aspen` theme renders theme version 2; every other site renders version 1. Props marked **(version 2)** below only take effect on version 2, and version 1 ignores them. Props and components marked **(version 1)** are ignored or don't render on version 2.
+Check `theme` and `version` in `docs.json` first. A site with `"version": 2` renders theme version 2; every other site renders version 1. Props marked **(version 2)** below only take effect on version 2, and version 1 ignores them. Props and components marked **(version 1)** are ignored or don't render on version 2.
 
 On version 2, these components render only their content, or nothing: `<Tip>`, `<CardGroup>`, `<Tile>`, `<View>`, `<GitHub>`, `<SnippetGroup>`, `<Param>`, `<ApiPlayground>`, and `<Popup>`. The replacements are in SKILL.md under Theme versions. When you don't know the version, use components that render on both, such as `<Columns>`, `<Check>`, `<Note>`, and `<Tabs>`. On a version 2 site, `mint validate` reports components, props, and values that version 2 doesn't support, and `mint validate --fix` applies the safe replacements.
 
@@ -34,7 +34,7 @@ Custom callout with icon and color:
 </Callout>
 ```
 
-Don't write `<Tip>`: on version 2 it renders only its content, without the callout. Use `<Check>` or `<Note>`. On version 2, callouts ignore `color`, typed callouts (`Note`, `Info`, `Check`, `Warning`, `Danger`) show their type name as a visible title, and a `<Callout>` with an `icon` renders its body in the title.
+Don't write `<Tip>`: on version 2 it renders only its content, without the callout. Use `<Check>` or `<Note>`. On version 2, callouts ignore `color`, and all callouts accept a plain text `title`: `<Warning title="Back up your files">...</Warning>`. Without a `title`, typed callouts (`Note`, `Info`, `Check`, `Warning`, `Danger`) show their type name as a visible title, and a `<Callout>` with an `icon` renders its body in the title.
 
 ## Banner
 
@@ -399,7 +399,7 @@ On version 2, links to other sites end with an external-link arrow and open in a
 
 Inline labels and status indicators.
 
-`color` and `size` values differ by theme version. A version 1 value on a version 2 site renders the default grey badge.
+`color` and `size` values differ by theme version. A version 1 value on a version 2 site renders the default gray badge.
 
 Version 2:
 
@@ -409,7 +409,7 @@ Version 2:
 </Badge>
 ```
 
-- `color` (string, default: "grey"): `grey`, `violet`, `sky`, `teal`, `plum`, `crimson`, or the alert colors `info`, `success`, `warning`, `destructive`, which bring their own icon.
+- `color` (string, default: "gray"): `gray`, `violet`, `sky`, `teal`, `plum`, `crimson`, or the alert colors `info`, `success`, `warning`, `destructive`, which bring their own icon.
 - `type` (string): `default` (neutral background, tinted icon; default for the first six colors) or `color` (tinted background and text; default for alert colors).
 - `size` (string, default: "inline"): `inline` or `base`.
 - `icon` (string): Icon name. `iconType` sets the Font Awesome style.
@@ -429,7 +429,7 @@ Version 1:
 - `stroke` (boolean): Outline style instead of filled.
 - `disabled` (boolean): Reduced opacity.
 
-When upgrading: `gray` → `grey`, `blue` → `sky` or `info`, `green` → `teal` or `success`, `orange` and `yellow` → `warning`, `red` → `crimson` or `destructive`, `purple` → `violet`, `white-destructive` and `surface-destructive` → `destructive`; `xs`, `sm`, `md` → `inline`, `lg` → `base`. Remove `shape`, `stroke`, and `disabled`.
+When upgrading: `blue` → `sky` or `info`, `green` → `teal` or `success`, `orange` and `yellow` → `warning`, `red` → `crimson` or `destructive`, `purple` → `violet`, `white-destructive` and `surface-destructive` → `destructive`; `xs`, `sm`, `md` → `inline`, `lg` → `base`. Remove `shape`, `stroke`, and `disabled`.
 
 ## List (version 2)
 
@@ -591,8 +591,8 @@ that includes installation, usage, and contributing sections.
 ```
 
 Props:
-- `description` (string, required): Card header. Supports Markdown; on version 2, only links, bold, italic, and inline code.
-- `actions` (array, default: ["copy"]): `"copy"`, `"cursor"`. On version 2, `cursor` adds an **Open in** menu with Claude, ChatGPT, and Cursor beside Copy.
+- `description` (string, required): Card header. Supports Markdown; on version 2, only links, bold, italic, and inline code. On version 1, the card shows only `description`, not the prompt text.
+- `actions` (array, default: ["copy"]): `"copy"`, `"cursor"`. On version 2, `cursor` adds an **Open in** menu with Claude, ChatGPT, and Cursor beside Copy. On version 1, it adds an **Open in Cursor** button.
 - `icon` (string, version 1): Icon name.
 
 ## Color
