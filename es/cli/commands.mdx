@@ -17,8 +17,13 @@ Estos flags están disponibles en todos los comandos.
 | Flag | Descripción |
 | --- | --- |
 | `--telemetry`, `-t` | Habilitar o deshabilitar la telemetría de uso. |
+| `--region` | Región de Mintlify a la que conectarse: `us` (predeterminada) o `eu`. La CLI guarda la región para los comandos posteriores. |
 | `--help`, `-h` | Mostrar la ayuda del comando. |
 | `--version`, `-v` | Mostrar la versión de la CLI. Alias de `mint version`. |
+
+Si tu organización usa la región de la UE de Mintlify, ejecuta `mint --region eu` una vez. La CLI guarda la región y se conecta a la región de la UE en cada comando posterior hasta que la cambies. Para usar una región en un solo comando sin guardarla, establece la variable de entorno `MINTLIFY_REGION`, por ejemplo `MINTLIFY_REGION=eu mint status`.
+
+En la región de la UE, `mint deploy`, `mint claim` y `mint analytics` no están disponibles, y la telemetría siempre está desactivada.
 
 <div id="mint-dev">
   ## `mint dev`
@@ -187,7 +192,7 @@ mint status
 Añade un [dominio personalizado](/es/customize/custom-domain) a tu proyecto desde la terminal. Requiere autenticación con `mint login`.
 
 ```bash
-mint add-domain <domain> [--basePath <path>]
+mint add-domain <domain> [--basePath <path>] [--setupMethod <dns|reverse-proxy>]
 ```
 
 | Argumento | Descripción |
@@ -197,26 +202,31 @@ mint add-domain <domain> [--basePath <path>]
 | Bandera | Descripción |
 | --- | --- |
 | `--basePath` | Sirve tu documentación en un [subpath](/es/customize/custom-domain#choose-where-to-host-your-documentation) del dominio, como `/docs`. Debe empezar por `/` y cumplir los [requisitos del base path](/es/customize/custom-domain#base-path-requirements). |
+| `--setupMethod` | Cómo llegan a Mintlify las solicitudes al dominio: `dns` (predeterminado) o `reverse-proxy`. Consulta [Elige un método de configuración](/es/customize/custom-domain#choose-a-setup-method). |
 
 El comando usa el subdominio configurado con `mint config`. Si no hay ninguno configurado, usa el primer subdominio de tu cuenta.
 
-Una vez registrado el dominio, la CLI espera hasta 10 segundos a que se generen los registros DNS y luego imprime los registros `TXT` y `CNAME` que debes añadir en tu proveedor de dominio:
+Con `--setupMethod reverse-proxy`, la CLI no imprime registros DNS. Para configurar tu proxy, consulta [Hospedar la documentación en un subpath](/es/deploy/docs-subpath) para ver guías por proveedor o [Reverse proxy](/es/deploy/reverse-proxy) para un proxy personalizado.
+
+Con `--setupMethod dns`, una vez registrado el dominio, la CLI espera hasta 10 segundos a que se generen los registros DNS y luego imprime los registros DNS que debes añadir en tu proveedor de dominio. Para un subdominio como `docs.example.com`, imprime registros `TXT` y un registro `CNAME`:
 
 ```text
-TXT _acme-challenge → <value>
-TXT _cf-custom-hostname → <value>
-CNAME @ → cname.mintlify.builders
+TXT _acme-challenge.docs → <value>
+TXT _cf-custom-hostname.docs → <value>
+CNAME docs → cname.mintlify.builders
 ```
 
-Añade primero los registros `TXT` y, una vez validados, añade el `CNAME`. Consulta [Dominio personalizado](/es/customize/custom-domain) para ver las instrucciones completas de configuración de DNS, los requisitos para dominios apex y los detalles del aprovisionamiento de TLS.
+Para un dominio apex como `example.com`, imprime un registro `A` en lugar del `CNAME`: `A @ → 162.159.143.13`.
+
+Añade primero los registros `TXT` y, una vez validados, añade el registro `CNAME` o `A`. Consulta [Dominio personalizado](/es/customize/custom-domain) para ver las instrucciones completas de configuración de DNS, los requisitos para dominios apex y los detalles del aprovisionamiento de TLS.
 
 Si el comando falla con `Domain is already in use by another deployment in your organization` o `Domain is already claimed by another organization`, el dominio está vinculado a otro proyecto de Mintlify. Consulta [Al añadir un dominio aparece el error "Domain is already claimed by another organization"](/es/help-center/domain-already-claimed-by-another-organization) para liberarlo y volver a añadirlo.
 
 <Note>
-  Si algunos registros `TXT` aún se están generando cuando el comando finaliza, revisa la página de [Configuración de dominio personalizado](https://app.mintlify.com/settings/project/custom-domain) en tu panel para ver los valores restantes.
+  Si algunos registros `TXT` aún se están generando cuando el comando finaliza, revisa la sección **Domain** de la página **Site** > [Publishing](https://app.mintlify.com/settings/project/publishing) en tu panel para ver los valores restantes.
 </Note>
 
-Cuando pasas `--basePath`, la CLI guarda el base path después de registrar el dominio. El nuevo path se aplica en tu próximo despliegue, y tu sitio sigue sirviéndose desde el path actual hasta entonces. El `CNAME` envía todo el tráfico del dominio a Mintlify, así que solo añádelo si el dominio no aloja nada más. En caso contrario, mantén tu DNS actual y configura un reverse proxy a Mintlify para el base path. Consulta [Hospedar la documentación en un subpath](/es/deploy/docs-subpath) para ver guías por proveedor.
+Cuando pasas `--basePath`, la CLI guarda el base path después de registrar el dominio. El nuevo path se aplica en tu próximo despliegue, y tu sitio sigue sirviéndose desde el path actual hasta entonces. El registro `CNAME` o `A` envía todo el tráfico del dominio a Mintlify, así que solo añádelo si el dominio no aloja nada más. En caso contrario, pasa `--setupMethod reverse-proxy`, mantén tu DNS actual y configura un reverse proxy a Mintlify para el base path. Consulta [Hospedar la documentación en un subpath](/es/deploy/docs-subpath) para ver guías por proveedor. La CLI no puede cambiar el método de configuración de un dominio existente. Si tu proyecto ya tiene un dominio que usa DNS, [cámbialo a un reverse proxy](/es/customize/custom-domain#choose-a-setup-method) o elimínalo en tu dashboard.
 
 <div id="add-domain-examples">
   ### Ejemplos
@@ -232,6 +242,12 @@ Añade un dominio personalizado y sirve tu documentación en `/docs`:
 
 ```bash
 mint add-domain example.com --basePath /docs
+```
+
+Añade un dominio personalizado en `/docs` en un sitio que ya se ejecuta en tu dominio y enrútalo a través de tu propio reverse proxy:
+
+```bash
+mint add-domain example.com --basePath /docs --setupMethod reverse-proxy
 ```
 
 ---
@@ -402,12 +418,12 @@ mint agent setup [flags]
 | `--global`, `-g` | Configura los agentes para tu cuenta de usuario en lugar del proyecto actual. El valor predeterminado es `false`. |
 
 <Note>
-  `mint agent setup` requiere Node.js 22.20 o posterior y npm. La CLI no funciona en Node.js 25.
+  `mint agent setup` requiere npm.
 </Note>
 
 Sin una terminal interactiva, el comando configura los agentes que detecta. Si no detecta ninguno, pasa `--agent`.
 
-El comando agrega un servidor MCP llamado `mintlify` con la URL `https://mcp.mintlify.com` al archivo de configuración de cada agente.
+El comando agrega un servidor MCP llamado `mintlify` con la URL `https://mcp.mintlify.com` al archivo de configuración de cada agente, o `https://mcp.eu.mintlify.com` en la región de la UE.
 
 | Agente | Archivo del proyecto | Archivo de la cuenta de usuario (`--global`) |
 | --- | --- | --- |
@@ -519,10 +535,11 @@ mint config <subcommand> <key> [value]
 
 | Clave | Descripción | Usado por |
 | --- | --- | --- |
-| `subdomain` | Subdominio predeterminado de la documentación. | `mint dev`, `mint analytics`, `mint add-domain`, `mint score` |
+| `subdomain` | Subdominio predeterminado de la documentación. Cada región conserva su propio valor predeterminado. | `mint dev`, `mint analytics`, `mint add-domain`, `mint score` |
 | `dateFrom` | Fecha de inicio predeterminada para las consultas de analíticas. | `mint analytics` |
 | `dateTo` | Fecha de fin predeterminada para las consultas de analíticas. | `mint analytics` |
 | `autoUpdate` | Establécelo en `false` para desactivar las [actualizaciones automáticas](/es/cli/install#automatic-updates). | Todos los comandos |
+| `region` | Región de Mintlify a la que conectarse: `us` (predeterminada) o `eu`. Equivale al flag [`--region`](#global-flags). | Todos los comandos |
 
 ---
 
@@ -712,7 +729,7 @@ mint validate --disable all --enable content
 | `pending-component` | Notifica los componentes que solo renderizan su contenido, sin su propio estilo. |
 | `removed-prop` | Notifica las props que los componentes no leen. `--fix` las elimina. |
 | `unknown-prop` | Notifica las props que un componente no acepta. |
-| `invalid-value` | Notifica los valores de props fuera del conjunto permitido. `--fix` reemplaza un valor que tiene un único reemplazo, como `color="gray"` por `color="grey"`. |
+| `invalid-value` | Notifica los valores de props fuera del conjunto permitido. `--fix` reemplaza un valor que tiene un único reemplazo, como `color="purple"` por `color="violet"`. |
 | `missing-prop` | Notifica la falta de una prop que un componente necesita para renderizarse. |
 | `component-placement` | Notifica una parte de un componente fuera de su componente principal, como `<Step>` fuera de `<Steps>`. |
 | `dropped-child` | Notifica un elemento hijo que su componente principal no renderiza. |

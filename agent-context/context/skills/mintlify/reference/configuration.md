@@ -156,15 +156,15 @@ To move an existing site to version 2, run `mint upgrade` instead of setting `ve
 
 | Theme | Character |
 |-------|-----------|
-| `mint` | Classic, time-tested |
+| `mint` | Classic layout: tabs in the top bar, navigation sidebar, table of contents |
 | `maple` | Modern, clean, good for AI/SaaS |
-| `palm` | Sophisticated, fintech-focused |
-| `willow` | Stripped-back, minimal |
-| `linden` | Retro terminal, monospace |
-| `almond` | Card-based, minimalist |
-| `aspen` | Modern, supports complex navigation |
-| `sequoia` | Minimal, elegant, large-scale content |
-| `luma` | Clean, minimal design for polished documentation |
+| `palm` | Full-width layout, navigation and settings in the sidebar, for large product docs |
+| `willow` | Content on a card, serif headings, focused reading |
+| `linden` | Retro terminal, monospace, guide-lined navigation tree |
+| `almond` | Content in a floating card beside the sidebar |
+| `aspen` | Logo, tabs, and sidebar aligned, for complex navigation |
+| `sequoia` | Blueprint grid, square corners, hairline dividers, numbered table of contents |
+| `luma` | Soft, rounded navigation with centered tabs |
 
 ## Colors
 
@@ -404,6 +404,8 @@ An undefined placeholder does not fail the build: it renders as literal text on 
 
 When a request matches more than one redirect, Mintlify uses exact `source` matches first, then partial wildcard matches (such as `/old/article-*`), then other wildcard matches. Within each step, the first matching entry in the array wins, so list specific sources before broader ones. Each source can contain only one wildcard; sources with more than one are skipped. A partial wildcard matches within a single path segment. Sources don't support regular expressions: `*` is the only wildcard character.
 
+Sources can be file paths ending in an extension such as `.js`, `.css`, `.json`, or `.png`: `{ "source": "/images/legacy/:slug*", "destination": "/images/:slug*" }`. If a file exists at the source path, Mintlify serves the file instead of redirecting.
+
 ## Metadata
 
 ```json
@@ -566,9 +568,29 @@ The `api` key configures OpenAPI and AsyncAPI sources, the API playground, code 
 }
 ```
 
+PostHog `cookieless` tracks visitors without cookies or browser storage: `"always"` (every visitor) or `"on_reject"` (visitors without cookie consent), e.g. `"posthog": { "apiKey": "phc_xxx", "cookieless": "on_reject" }`. Cookieless mode must also be on in the PostHog project settings.
+
 ## Reusable snippets
 
-Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.js`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.js` snippet with a named export, or generate one from a JSON or YAML source.
+Store reusable content in the `/snippets/` directory. Snippet files must be `.mdx`, `.md`, `.jsx`, or `.tsx`. You cannot import `.json` or `.yaml` files directly. Keep data in a `.jsx` snippet with a named export, or generate one from a JSON or YAML source.
+
+### What counts as a snippet
+
+- Any `.mdx`, `.md`, `.jsx`, or `.tsx` file in `/snippets/` is a snippet, even when nothing imports it.
+- A `.jsx` or `.tsx` file is a component snippet wherever it lives.
+- When another file imports a Markdown documentation page, Mintlify publishes that file as a snippet and drops its standalone page. Put shared content in a separate file to keep the page available.
+
+### Import rules
+
+- Import with a path that starts with `/` (from the project root) or with `./` or `../`. Other paths are treated as packages.
+- Render the import as a tag whose name starts with an uppercase letter. A lowercase tag is treated as an HTML element.
+- Use a default import for Markdown snippets. For a JSX snippet, export a named arrow function and import it by name.
+- Pass props as attributes on the tag, and read them as `{name}` in an `.mdx` snippet or as function arguments in a component snippet.
+
+### Placing and reusing snippets
+
+- Put the snippet tag on its own line, between blocks. The web editor shows a snippet as a block, so don't place one in the middle of a sentence. Use a component snippet or a variable for a short phrase.
+- Make a snippet when the same content appears on more than one page and should stay identical. Repeat a short sentence that is likely to differ between pages, and don't wrap one page's content in a snippet.
 
 ### MDX snippets
 
@@ -630,10 +652,10 @@ All fields are optional. `css` lists compiled stylesheets inside installed packa
 
 ### Data snippets
 
-Export structured data from a `.js` snippet and render it with a `.jsx` snippet to keep tables, lists, or cards in sync across pages.
+Export structured data from a `.jsx` snippet and render it with a `.jsx` snippet to keep tables, lists, or cards in sync across pages.
 
-```js
-// snippets/sdk-components.js
+```jsx
+// snippets/sdk-components.jsx
 export const sdkComponents = [
   { name: "CardForm", version: "2.4.0", status: "Stable" },
   { name: "PinReveal", version: "1.9.2", status: "Beta" }
@@ -641,7 +663,7 @@ export const sdkComponents = [
 ```
 
 ```mdx
-import { sdkComponents } from "/snippets/sdk-components.js";
+import { sdkComponents } from "/snippets/sdk-components.jsx";
 import { ComponentsTable } from "/snippets/components-table.jsx";
 
 <ComponentsTable rows={sdkComponents} />
