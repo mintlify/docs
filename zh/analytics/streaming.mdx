@@ -21,27 +21,44 @@ keywords: ["analytics", "streaming", "Amazon S3", "data warehouse", "events", "E
 1. 导航到 dashboard 中的 [Streaming](https://app.mintlify.com/settings/organization/streaming) 页面。
 2. 在 **Stream configuration** 部分,选择 **Configure**。
 3. 选择 **Add destination**。
-4. 输入可选的标签,然后提供 Amazon S3 存储桶、AWS 区域、访问密钥 ID 和秘密访问密钥。可选地,输入 Mintlify 将添加到每个对象键开头的前缀。
-5. 选择 **Add destination**。
+4. 输入可选的标签、Amazon S3 存储桶和 AWS 区域。可选地,输入 Mintlify 将添加到每个对象键开头的前缀。
+5. 选择 Mintlify 向 AWS 进行身份验证的方式:
+   - **IAM role**(默认):在 **Role ARN** 中输入 IAM 角色的 Amazon Resource Name (ARN)。参见[创建 IAM 角色](#create-an-iam-role)。
+   - **Access key**:输入 IAM 用户的访问密钥 ID 和秘密访问密钥。参见[创建 IAM 用户访问密钥](#create-an-iam-user-access-key)。
+6. 选择 **Add destination**。
 
-<Accordion title="准备 Amazon S3 凭据">
-  创建一个 AWS Identity and Access Management (IAM) 用户,其访问密钥的策略允许写入目标存储桶。Mintlify 不支持角色代入或需要会话令牌的临时凭据。至少需要授予目标存储桶和您计划使用的键前缀上的 `s3:PutObject` 权限。例如:
+<AccordionGroup>
+  <Accordion title="创建 IAM 角色" id="create-an-iam-role">
+    选择 **IAM role** 后,dashboard 会显示两个带有复制按钮的策略。请先输入存储桶名称,以便权限策略中包含您的存储桶。
 
-  ```json
-  {
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-        "Effect": "Allow",
-        "Action": ["s3:PutObject"],
-        "Resource": "arn:aws:s3:::your-bucket-name/analytics/*"
-      }
-    ]
-  }
-  ```
+    在 AWS 中,创建一个 IAM 角色并附加这两个策略:
 
-  添加目标地址时,请使用该 IAM 用户的访问密钥 ID 和秘密访问密钥。键前缀是可选的。Mintlify 会将其添加到每个对象键的开头。
-</Accordion>
+    - **Trust policy**:允许 Mintlify 的流式传输提供商 Svix 的 AWS 账户代入该角色。该策略包含一个对您组织的分析流唯一的 external ID。
+    - **Permissions policy**:授予对存储桶中所有对象的 `s3:PutObject` 权限。
+
+    复制该角色的 ARN,例如 `arn:aws:iam::123456789012:role/mintlify-streaming`,并将其粘贴到 **Role ARN** 中。
+  </Accordion>
+  <Accordion title="创建 IAM 用户访问密钥" id="create-an-iam-user-access-key">
+    创建一个 AWS Identity and Access Management (IAM) 用户,其访问密钥的策略允许写入目标存储桶。Mintlify 不支持需要会话令牌的临时凭据。至少需要授予目标存储桶和您计划使用的键前缀上的 `s3:PutObject` 权限。例如:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": ["s3:PutObject"],
+          "Resource": "arn:aws:s3:::your-bucket-name/analytics/*"
+        }
+      ]
+    }
+    ```
+
+    添加目标地址时,请使用该 IAM 用户的访问密钥 ID 和秘密访问密钥。
+  </Accordion>
+</AccordionGroup>
+
+目标地址表格会显示每个目标地址的状态:**Active**、**Failing**、**Stopped** 或 **Paused**。当某个目标地址处于失败或已停止状态时,流式传输配置会在表格上方列出该目标地址,并说明其无法接收事件的原因,例如区域错误或 trust policy 不允许 Svix 代入该角色。
 
 要停止向某个目标地址流式传输,请打开流式传输配置,选择目标地址旁边的 <Icon icon="trash-2" /> 移除图标,然后选择 **Remove** 进行确认。
 
