@@ -295,7 +295,7 @@ Props:
 
 Props:
 - `name` (string, required): Field name.
-- `type` (string, required): Field type.
+- `type` (string): Field type.
 - `required` (boolean): Required indicator.
 - `deprecated` (boolean): Deprecation flag.
 - `default` (string): Default value.
