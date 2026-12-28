@@ -21,27 +21,44 @@ Los administradores de la organización pueden agregar múltiples destinos, sele
 1. Ve a la página de [Streaming](https://app.mintlify.com/settings/organization/streaming) de tu dashboard.
 2. En la sección **Stream configuration**, selecciona **Configure**.
 3. Selecciona **Add destination**.
-4. Ingresa una etiqueta opcional y luego proporciona el bucket de Amazon S3, la región de AWS, el access key ID y la secret access key. Opcionalmente, ingresa un prefijo que Mintlify añadirá al principio de cada clave de objeto.
-5. Selecciona **Add destination**.
+4. Ingresa una etiqueta opcional, el bucket de Amazon S3 y la región de AWS. Opcionalmente, ingresa un prefijo que Mintlify añadirá al principio de cada clave de objeto.
+5. Elige cómo se autentica Mintlify con AWS:
+   - **IAM role** (predeterminado): Ingresa el Amazon Resource Name (ARN) de un rol de IAM en **Role ARN**. Consulta [Crear un rol de IAM](#create-an-iam-role).
+   - **Access key**: Ingresa el access key ID y la secret access key de un usuario de IAM. Consulta [Crear una access key de usuario de IAM](#create-an-iam-user-access-key).
+6. Selecciona **Add destination**.
 
-<Accordion title="Preparar credenciales de Amazon S3">
-  Crea un usuario de AWS Identity and Access Management (IAM) con una access key cuya política permita escribir en el bucket de destino. Mintlify no admite la asunción de roles ni credenciales temporales que requieran un token de sesión. Como mínimo, otorga `s3:PutObject` sobre el bucket y el prefijo de clave que planeas usar. Por ejemplo:
+<AccordionGroup>
+  <Accordion title="Crear un rol de IAM" id="create-an-iam-role">
+    Cuando seleccionas **IAM role**, el dashboard muestra dos políticas con botones para copiarlas. Ingresa primero el nombre del bucket para que la política de permisos incluya tu bucket.
 
-  ```json
-  {
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-        "Effect": "Allow",
-        "Action": ["s3:PutObject"],
-        "Resource": "arn:aws:s3:::your-bucket-name/analytics/*"
-      }
-    ]
-  }
-  ```
+    En AWS, crea un rol de IAM y adjunta ambas políticas:
 
-  Usa el access key ID y la secret access key de ese usuario IAM al agregar el destino. El prefijo de clave es opcional. Mintlify lo añade al principio de cada clave de objeto.
-</Accordion>
+    - **Trust policy**: Permite que la cuenta de AWS de Svix, el proveedor de streaming de Mintlify, asuma el rol. La política incluye un external ID único para la transmisión de analíticas de tu organización.
+    - **Permissions policy**: Otorga `s3:PutObject` sobre todos los objetos del bucket.
+
+    Copia el ARN del rol, por ejemplo `arn:aws:iam::123456789012:role/mintlify-streaming`, y pégalo en **Role ARN**.
+  </Accordion>
+  <Accordion title="Crear una access key de usuario de IAM" id="create-an-iam-user-access-key">
+    Crea un usuario de AWS Identity and Access Management (IAM) con una access key cuya política permita escribir en el bucket de destino. Mintlify no admite credenciales temporales que requieran un token de sesión. Como mínimo, otorga `s3:PutObject` sobre el bucket y el prefijo de clave que planeas usar. Por ejemplo:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": ["s3:PutObject"],
+          "Resource": "arn:aws:s3:::your-bucket-name/analytics/*"
+        }
+      ]
+    }
+    ```
+
+    Usa el access key ID y la secret access key de ese usuario IAM al agregar el destino.
+  </Accordion>
+</AccordionGroup>
+
+La tabla de destinos muestra el estado de cada destino: **Active**, **Failing**, **Stopped** o **Paused**. Cuando un destino está fallando o detenido, la configuración de streaming lo muestra encima de la tabla con el motivo por el que no puede recibir eventos, como una región incorrecta o una trust policy que no permite que Svix asuma el rol.
 
 Para dejar de transmitir a un destino, abre la configuración de streaming, selecciona el ícono <Icon icon="trash-2" /> de eliminar junto al destino y luego selecciona **Remove** para confirmar.
 
