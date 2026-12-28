@@ -27,7 +27,7 @@ Use as `[data-layout-item="<name>"]`.
 | Area | Values |
 | ---- | ------ |
 | Page | `header` (sticky banner and navbar), `banner`, `layout` (grid of sidebar, content, and right column), `content` (article column), `article` (has `data-page-href` and `data-page-title`), `background-image` |
-| Page header | `page-header`, `eyebrow`, `page-title`, `page-actions`, `page-description`, `narration-player`; on phones `page-bar`, `page-bar-trigger`, `page-bar-popup` |
+| Page header | `page-header`, `eyebrow`, `page-title`, `page-actions`, `page-description`; on phones `page-bar`, `page-bar-trigger`, `page-bar-popup` |
 | Right column | `right-rail` (its `data-rail` is `panel`, `examples`, or `toc`), `table-of-contents`, `table-of-contents-item`, `panel` |
 | Navbar | `navbar`, `context-switcher` and `context-switcher-popup` (product and version), `search-entry`, `assistant-entry`, `assistant-search`, `navbar-links`, `navbar-primary` (the primary CTA button itself), `login`, `logout`, `language-menu`, `language-menu-popup`, `more-menu`, `more-menu-popup`, `theme-toggle` |
 | Tabs | `tabs`, `tabs-item` (each tab, also in the phone menu), `tabs-more`, `tabs-item-popup`, `tabs-more-popup` |
