@@ -14,7 +14,7 @@ Lorsque vous mettez en place un proxy inverse, surveillez les problèmes potenti
   ## Définir votre chemin de base
 </div>
 
-Définissez votre chemin de base sur la page [Configuration du domaine personnalisé](https://app.mintlify.com/settings/project/custom-domain) de votre Dashboard, puis configurez votre proxy inverse pour acheminer ce chemin vers Mintlify. Le chemin de base par défaut est `/docs`, mais vous pouvez utiliser n’importe quel chemin de base de votre choix, comme `/help` ou `/resources`.
+Définissez votre chemin de base dans la section **Domain** de la page **Site** > [Publishing](https://app.mintlify.com/settings/project/publishing) de votre Dashboard, puis configurez votre proxy inverse pour acheminer ce chemin vers Mintlify. Le chemin de base par défaut est `/docs`, mais vous pouvez utiliser n’importe quel chemin de base de votre choix, comme `/help` ou `/resources`.
 
 Le répertoire qui contient votre documentation dans votre référentiel ne configure pas le chemin de base public. Par exemple, stocker la documentation dans un répertoire `/docs` ne remplace pas la définition de `/docs` comme chemin de base dans votre Dashboard.
 
@@ -28,12 +28,12 @@ Utilisez cette configuration lorsque vous souhaitez servir la documentation sur 
 
 Avant de configurer votre proxy inverse :
 
-1. Accédez à [Configuration du domaine personnalisé](https://app.mintlify.com/settings/project/custom-domain) dans votre Dashboard.
+1. Accédez à la page **Site** > [Publishing](https://app.mintlify.com/settings/project/publishing) dans votre Dashboard.
 2. Saisissez votre domaine suivi de `/docs`. Par exemple, `example.com/docs`.
-3. Cliquez sur **Add domain**.
+3. Cliquez sur **Save**.
 
 <Warning>
-  Lorsque vous hébergez sur un sous-chemin, l’URL canonique de votre documentation devient `<your-subdomain>.mintlify.site/<your-base-path>`, par exemple `<your-subdomain>.mintlify.site/docs`. Configurez le proxy vers `<your-subdomain>.mintlify.site` pour que l’invalidation du cache et les mises à jour prennent effet.
+  Configurez le proxy vers `<your-subdomain>.mintlify.site` pour que l’invalidation du cache et les mises à jour prennent effet.
 </Warning>
 
 <div id="routing-configuration">
@@ -52,6 +52,7 @@ Redirigez ces chemins via un proxy vers votre sous-domaine Mintlify :
 | `/.well-known/vercel/*`           | `<your-subdomain>.mintlify.site/.well-known/vercel/*` | No cache |
 | `/.well-known/skills/*` (optional)        | `<your-subdomain>.mintlify.site/docs/.well-known/skills/*` | No cache |
 | `/.well-known/agent-skills/*` (optional)  | `<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/*` | No cache |
+| `/.well-known/search` (optional)          | `<your-subdomain>.mintlify.site/docs/.well-known/search` | No cache |
 | `/skill.md` (optional)                    | `<your-subdomain>.mintlify.site/docs/skill.md` | No cache |
 | `/llms.txt` (optional)            | `<your-subdomain>.mintlify.site/docs/llms.txt` | No cache |
 | `/llms-full.txt` (optional)       | `<your-subdomain>.mintlify.site/docs/llms-full.txt` | No cache |
@@ -70,7 +71,15 @@ La route `/docs/*` couvre également les index `llms.txt` générés sous `/docs
 
 Ne réécrivez pas uniquement `/docs/llms.txt` vers un `/llms.txt` hébergé à la racine. Définissez `/docs` comme chemin de base du projet et transférez la route `/docs/*` complète. Cela maintient les liens de pages et les liens d'index `/docs/_llms/*` générés sur le même préfixe public.
 
-Les routes `/.well-known/skills/*`, `/.well-known/agent-skills/*`, `/skill.md`, `/llms.txt` et `/llms-full.txt` sont facultatives. Ne les incluez que si vous souhaitez également servir ces fichiers à des chemins racine sur votre domaine, comme `your-domain.com/llms.txt`. Notez que chaque chemin racine correspond au fichier situé sous votre chemin de base sur votre sous-domaine Mintlify.
+Les routes `/.well-known/skills/*`, `/.well-known/agent-skills/*`, `/.well-known/search`, `/skill.md`, `/llms.txt` et `/llms-full.txt` sont facultatives. Ne les incluez que si vous souhaitez également servir ces fichiers à des chemins racine sur votre domaine, comme `your-domain.com/llms.txt`. Notez que chaque chemin racine correspond au fichier situé sous votre chemin de base sur votre sous-domaine Mintlify.
+
+<div id="agent-search-endpoint">
+  ### Endpoint de recherche pour agents
+</div>
+
+Mintlify sert un endpoint de recherche pour agents à `/.well-known/search?q=<query>` sous votre chemin de base. Il renvoie des passages Markdown avec l'URL source de chaque résultat, le chemin de la page et un score de pertinence de 0 à 1. Ajoutez `scoreThreshold=<0-1>` pour ne renvoyer que les résultats dont le score est supérieur ou égal à cette valeur. Les correspondances trouvées uniquement par le sens obtiennent un score maximal de 0.5. Chaque page l'annonce avec les balises meta `agent:endpoint`, `agent:method`, `agent:instructions` et `agent:documentation`, et les réponses Markdown les reprennent dans un bloc `agent:` du frontmatter.
+
+L'endpoint annoncé inclut votre chemin de base, comme `your-domain.com/docs/.well-known/search?q={query}`, donc la route `/docs/*` le couvre déjà. Transférez la route racine facultative `/.well-known/search` si vous souhaitez aussi que les agents qui consultent la racine de votre domaine le trouvent. Transmettez la chaîne de requête sans modification sur l'une ou l'autre route.
 
 <div id="required-header-configuration">
   ### Configuration d’en-têtes requise
@@ -79,13 +88,14 @@ Les routes `/.well-known/skills/*`, `/.well-known/agent-skills/*`, `/skill.md`, 
 Configurez votre proxy inverse avec les en-têtes suivants :
 
 - **Origin** : contient le sous-domaine cible `<your-subdomain>.mintlify.site`
+- **X-Forwarded-Host** : contient votre domaine public, comme `example.com`. Envoyez-le sur chaque chemin que vous redirigez via le proxy vers Mintlify
 - **X-Forwarded-For** : conserve les informations d’adresse IP du client
 - **X-Forwarded-Proto** : conserve le protocole d’origine (HTTP/HTTPS)
 - **X-Real-IP** : transmet la véritable adresse IP du client
 - **User-Agent** : transmet l’agent utilisateur
 
 <Warning>
-  Assurez-vous que l’en-tête `Host` n’est pas transmis.
+  Assurez-vous que l’en-tête `Host` n’est pas transmis. Envoyez plutôt votre domaine public dans `X-Forwarded-Host`.
 </Warning>
 
 <div id="example-nginx-configuration">
@@ -102,6 +112,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -114,6 +125,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/skills/;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -126,6 +138,20 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/agent-skills/;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header User-Agent $http_user_agent;
+
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    # Agent search endpoint (optional)
+    location = /.well-known/search {
+        proxy_pass https://<your-subdomain>.mintlify.site/docs/.well-known/search;
+        proxy_set_header Origin <your-subdomain>.mintlify.site;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -138,6 +164,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/skill.md;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -150,6 +177,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/llms.txt;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -161,6 +189,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/llms-full.txt;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -174,6 +203,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -183,6 +213,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -193,6 +224,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
@@ -205,6 +237,7 @@ server {
         proxy_pass https://<your-subdomain>.mintlify.site/docs/;
         proxy_set_header Origin <your-subdomain>.mintlify.site;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header User-Agent $http_user_agent;
