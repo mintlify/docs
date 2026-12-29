@@ -58,10 +58,12 @@ import SubpathSetupSteps from "/snippets/zh/subpath-setup-steps.mdx";
 | `/llms-full.txt` (可选)       | `<your-subdomain>.mintlify.site/docs/llms-full.txt` | No cache |
 
 <Warning>
-  请从你域名的根路径代理 `/_mintlify/*` 和 `/mintlify-assets/*`，而不是从你的基础路径下代理。Mintlify 可能会通过 `/_mintlify/assets/*` 等根路径提供站点的 CSS、JavaScript、字体、favicon 和 API 请求。如果你的代理只转发基础路径，页面加载时将没有样式，也无法交互。
+  除了你的基础路径之外，还需从你域名的根路径代理 `/_mintlify/*` 和 `/mintlify-assets/*`。Mintlify 可能会通过 `/_mintlify/assets/*` 等根路径提供站点的 CSS、JavaScript、字体、favicon 和 API 请求。如果你的代理只转发基础路径，页面加载时将没有样式，也无法交互。
 </Warning>
 
 Mintlify 会在 `/_mintlify/*` 和 `/mintlify-assets/*` 的响应上设置缓存头。`/_mintlify/assets/*` 下带版本号的文件可以安全地长期缓存，而 API 响应会被标记为不可缓存。请直接透传这些缓存头，而不要为这些路径设置你自己的缓存规则。有些站点不会请求 `/mintlify-assets/*`，但转发该路径不会造成任何影响。
+
+如果你使用 AI 助手，请为 `/docs/_mintlify/assistant/siteconfig` 绕过缓存。将 `/docs` 替换为你的基础路径。即使 AI 助手工作正常，也请[检查缓存头](#assistant-browser-verification)，因为重试可能会掩盖已缓存的响应。
 
 你的代理必须在文档路径和 `/_mintlify/*` 路径上转发所有 HTTP 方法。Mintlify 会以 `POST` 请求的形式将分析事件和 API 演练场请求发送到 `/_mintlify/api/*` 路径，因此仅允许 `GET` 和 `HEAD` 请求的代理会悄无声息地导致仪表板中的分析数据失效。
 
@@ -259,11 +261,27 @@ Mintlify 会重新构建你的文档以在你的基础路径下提供服务，�
 
 按照与 `/docs` 子路径相同的[路由配置](#routing-configuration)、[请求头要求](#required-header-configuration)和 nginx 模式来配置你的反向代理，只需将 `/docs` 替换为你的基础路径。
 
-不要在 `/_mintlify/*` 和 `/mintlify-assets/*` 路由中添加你的基础路径。使用自定义基础路径时，Mintlify 只会从根路径提供这些文件，因此 `<your-subdomain>.mintlify.site/<your-base-path>/_mintlify/*` 会返回 404。
+更改基础路径时，请保留 `/_mintlify/*` 和 `/mintlify-assets/*` 的根路由。将基础路径添加到根资源 URL 中可能会导致 404 错误。
 
 <div id="troubleshooting">
   ## 疑难解答
 </div>
+
+<div id="assistant-browser-verification">
+  ### AI 助手浏览器验证
+</div>
+
+AI 助手使用一个短期有效的令牌来验证读者的浏览器。如果你的代理或 CDN 提供了已过期的令牌，读者可能会看到 “Unable to verify your browser”，AI 助手请求也可能返回 HTTP `419`。
+
+使用你的公共域名和基础路径运行此命令两次。它会显示响应头，而不会输出令牌。
+
+```bash
+curl -sS -D - -o /dev/null https://example.com/docs/_mintlify/assistant/siteconfig
+```
+
+如果任一响应显示缓存命中（例如 `CF-Cache-Status: HIT`），请将你的代理和 CDN 配置为对此路径遵循 `Cache-Control: no-store`。该规则需同时应用于带和不带查询参数的请求，并原样转发查询字符串。
+
+清除此路径的所有缓存响应，然后重复检查。两个请求都应返回 HTTP `200`，且没有缓存命中。
 
 <div id="changes-not-appearing">
   ### 更改未显示
