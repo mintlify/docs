@@ -90,7 +90,7 @@ The SKILL.md file lists common frontmatter fields. Here are the supported fields
 | `rss` | boolean | Generate an RSS feed for a changelog page. |
 | `filterTagMatch` | string | Changelog tag filter matching: `any` (default, updates with at least one selected tag plus untagged updates) or `all` (only updates with every selected tag). |
 | `thumbnail` | object | Per-page social thumbnail override (see Thumbnails). |
-| `canonical`, `robots`, `og:*`, `twitter:*` | string | Page-level SEO meta tags; override `seo.metatags`. |
+| `canonical`, `robots`, `og:*`, `twitter:*` | string | Page-level SEO meta tags; override `seo.metatags`. Page-level `og:title` also replaces the browser tab and search result title, exactly as written (no site name suffix). |
 | `verification` | object | `status`: `verified`, `outdated`, or `not_verified`. `expiresAt`: ISO 8601 date and time when a verified page's verification ends; omit it to stay verified indefinitely. The editor writes this key when someone verifies a page; editing the file directly records no verifier and sends no inbox notification. |
 | `metadata` | object | The page's owner and custom properties, written by the editor. |
 

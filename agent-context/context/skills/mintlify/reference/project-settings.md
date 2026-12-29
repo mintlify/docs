@@ -29,6 +29,7 @@ These change only in the dashboard. Answer with where to change them; do not ask
 - If a tool returns an authorization error, report it and do not retry with unrelated tools.
 - If listing members with roles fails, retry once without roles before reporting.
 - `manage_members_sharing` invites, removes and lists members and changes their roles. One invite call takes up to 250 people, each with an optional role (admin, publisher, editor, commenter or viewer; viewer when omitted on organizations with role-based access control, publisher otherwise), and skips existing members and pending invites. Inviting needs a connection the user authorized with OAuth, not an API key.
+- `manage_members_sharing` `get_public_link`, `create_public_link`, `reset_public_link` and `revoke_public_link` manage a page's public link by `pageUuid` (the `pageId` from `list_nodes`, or the UUID after `private-page-`). They need public links turned on for the project and an OAuth session. `reset_public_link` and `revoke_public_link` stop the old URL right away.
 
 ## Analytics
 
