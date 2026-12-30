@@ -58,10 +58,12 @@ Redirige mediante proxy estas rutas a tu subdominio de Mintlify:
 | `/llms-full.txt` (opcional)       | `<your-subdomain>.mintlify.site/docs/llms-full.txt` | Sin caché |
 
 <Warning>
-  Redirige mediante proxy `/_mintlify/*` y `/mintlify-assets/*` desde la raíz de tu dominio, no desde tu ruta base. Mintlify puede servir el CSS, JavaScript, fuentes, favicons y solicitudes de API de tu sitio desde rutas raíz como `/_mintlify/assets/*`. Si tu proxy solo reenvía tu ruta base, las páginas se cargan sin estilos ni interactividad.
+  Además de tu ruta base, redirige mediante proxy `/_mintlify/*` y `/mintlify-assets/*` desde la raíz de tu dominio. Mintlify puede servir el CSS, JavaScript, fuentes, favicons y solicitudes de API de tu sitio desde rutas raíz como `/_mintlify/assets/*`. Si tu proxy solo reenvía tu ruta base, las páginas se cargan sin estilos ni interactividad.
 </Warning>
 
 Mintlify establece encabezados de caché en las respuestas de `/_mintlify/*` y `/mintlify-assets/*`. Los archivos versionados bajo `/_mintlify/assets/*` se pueden almacenar en caché a largo plazo de forma segura, y las respuestas de la API se marcan como no almacenables en caché. Deja pasar estos encabezados en lugar de definir tus propias reglas de caché para estas rutas. Algunos sitios no solicitan `/mintlify-assets/*`, pero reenviarla no causa ningún problema.
+
+Si usas el assistant, omite la caché para `/docs/_mintlify/assistant/siteconfig`. Sustituye `/docs` por tu ruta base. [Comprueba los encabezados de caché](#assistant-browser-verification) aunque el assistant funcione, porque un reintento puede ocultar una respuesta almacenada en caché.
 
 Tu proxy debe reenviar todos los métodos HTTP en las rutas de documentación y de `/_mintlify/*`. Mintlify envía eventos de analítica y solicitudes del área de pruebas de la API como solicitudes `POST` a rutas `/_mintlify/api/*`, por lo que un proxy que solo permita solicitudes `GET` y `HEAD` interrumpirá silenciosamente las analíticas en tu panel.
 
@@ -259,11 +261,27 @@ Mintlify reconstruye tu documentación para servirla en tu ruta base, de modo qu
 
 Configura tu proxy inverso usando la misma [configuración de enrutamiento](#routing-configuration), los mismos [requisitos de encabezados](#required-header-configuration) y los mismos patrones de nginx que la subruta `/docs`, reemplazando `/docs` por tu ruta base.
 
-No añadas tu ruta base a las rutas `/_mintlify/*` y `/mintlify-assets/*`. Con una ruta base personalizada, Mintlify sirve estos archivos solo desde la raíz, por lo que `<your-subdomain>.mintlify.site/<your-base-path>/_mintlify/*` devuelve un 404.
+Conserva las rutas raíz para `/_mintlify/*` y `/mintlify-assets/*` cuando cambies tu ruta base. Añadir la ruta base a las URL de recursos raíz puede provocar errores 404.
 
 <div id="troubleshooting">
   ## Resolución de problemas
 </div>
+
+<div id="assistant-browser-verification">
+  ### Verificación del navegador del assistant
+</div>
+
+El assistant usa un token de corta duración para verificar el navegador del lector. Si tu proxy o CDN sirve un token caducado, los lectores pueden ver "Unable to verify your browser" y la solicitud del assistant puede devolver HTTP `419`.
+
+Ejecuta este comando dos veces con tu dominio público y tu ruta base. Muestra los encabezados de respuesta sin imprimir el token.
+
+```bash
+curl -sS -D - -o /dev/null https://example.com/docs/_mintlify/assistant/siteconfig
+```
+
+Si alguna de las respuestas muestra un acierto de caché, como `CF-Cache-Status: HIT`, configura tu proxy y tu CDN para que respeten `Cache-Control: no-store` en esta ruta. Aplica la regla a las solicitudes con y sin parámetros de consulta y reenvía la cadena de consulta sin cambios.
+
+Purga las respuestas almacenadas en caché para esta ruta y repite la comprobación. Ambas solicitudes deben devolver HTTP `200` sin un acierto de caché.
 
 <div id="changes-not-appearing">
   ### Los cambios no aparecen
